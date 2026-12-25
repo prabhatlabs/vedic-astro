@@ -11,6 +11,7 @@
     "interpret": "bun packages/interpret/src/cli.ts",
     "fetch-ephe": "bun packages/engine/scripts/fetch-ephe.ts",
     "dev:api": "bun run --filter @vedic-astro/api dev",
+    "dev:web": "bun run --filter @vedic-astro/web dev",
     "deploy:api": "bun run --filter @vedic-astro/api deploy"
   }
 }
