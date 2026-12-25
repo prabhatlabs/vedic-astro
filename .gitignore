@@ -1,0 +1,14 @@
+node_modules/
+bun.lockb
+dist/
+*.log
+.DS_Store
+packages/engine/ephe/*.se1
+packages/engine/ephe/*.se2
+packages/engine/ephe/*.txt
+!packages/engine/ephe/.gitkeep
+output/*.json
+!output/.gitkeep
+docs/
+*.md
+!packages/**/*.md

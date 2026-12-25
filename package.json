@@ -1,0 +1,13 @@
+{
+  "name": "vedic-astro",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun run --filter @vedic-astro/engine test",
+    "typecheck": "bun run --filter @vedic-astro/engine typecheck",
+    "calc": "bun packages/engine/src/cli.ts",
+    "fetch-ephe": "bun packages/engine/scripts/fetch-ephe.ts"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@vedic-astro/engine",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "vedic-calc": "./src/cli.ts"
+  },
+  "scripts": {
+    "calc": "bun src/cli.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "fetch-ephe": "bun scripts/fetch-ephe.ts",
+    "smoke-ephe": "bun scripts/smoke-ephe.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "sweph": "^2.10.4"
+  }
+}
