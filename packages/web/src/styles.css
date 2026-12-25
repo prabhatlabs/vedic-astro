@@ -1,36 +1,42 @@
-:root {
-  font-family: sans-serif;
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --color-ivory: #fbf6ea;
+  --color-ivory-deep: #f3ead4;
+  --color-parchment: #fffdf8;
+  --color-maroon: #6b2d1a;
+  --color-maroon-deep: #4a1e12;
+  --color-saffron: #d4a017;
+  --color-saffron-deep: #b8860b;
+  --color-gold: #c9a227;
+  --color-gold-soft: #e8d5a3;
+  --color-ink: #3b2a22;
+  --color-muted: #7a6558;
+  --color-line: #e4d3b0;
+  --color-danger: #9b2c2c;
+  --color-success: #2f6b3a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
-  margin: 16px;
-}
-
-main {
-  display: grid;
-  gap: 16px;
-  max-width: 960px;
-}
-
-form {
-  display: grid;
-  gap: 8px;
-  max-width: 360px;
-}
-
-label {
-  display: grid;
-  gap: 4px;
-}
-
-button {
-  margin-right: 8px;
-}
-
-pre {
   margin: 0;
-  padding: 12px;
-  overflow: auto;
-  background: #f4f4f4;
-  white-space: pre-wrap;
+  background:
+    radial-gradient(1200px 420px at 50% -80px, rgb(232 213 163 / 0.55), transparent 70%),
+    var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
 }

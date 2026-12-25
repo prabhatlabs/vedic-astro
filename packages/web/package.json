@@ -12,9 +12,12 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@vedic-astro/shared": "workspace:*",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react-dom": "^19.2.3",
+    "react-router-dom": "^7.18.8",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

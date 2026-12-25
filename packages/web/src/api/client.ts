@@ -1,0 +1,62 @@
+import type { ApiErrorBody, CalculationRequest, ChartResult, InsightDocument } from "@vedic-astro/shared";
+import { apiUrl } from "../backend.ts";
+
+const API_BASE = import.meta.env.VITE_API_BASE ?? "";
+
+export class ApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(code: string, message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function isApiErrorBody(value: unknown): value is ApiErrorBody {
+  if (!value || typeof value !== "object") return false;
+  const error = (value as { error?: unknown }).error;
+  if (!error || typeof error !== "object") return false;
+  const body = error as { code?: unknown; message?: unknown };
+  return typeof body.code === "string" && typeof body.message === "string";
+}
+
+async function postJson<T>(path: string, body: CalculationRequest): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path, API_BASE), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The request failed.";
+    throw new ApiError("REQUEST_FAILED", message, 0);
+  }
+
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new ApiError("INVALID_JSON", "The server returned a non-JSON response.", response.status);
+  }
+
+  if (!response.ok) {
+    if (isApiErrorBody(payload)) {
+      throw new ApiError(payload.error.code, payload.error.message, response.status);
+    }
+    throw new ApiError("REQUEST_FAILED", `Request failed with status ${response.status}.`, response.status);
+  }
+
+  return payload as T;
+}
+
+export function fetchChart(request: CalculationRequest): Promise<ChartResult> {
+  return postJson<ChartResult>("/v1/charts", request);
+}
+
+export function fetchInsight(request: CalculationRequest): Promise<InsightDocument> {
+  return postJson<InsightDocument>("/v1/insights", request);
+}

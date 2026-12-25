@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { LOCAL_BACKEND } from "./src/backend.ts";
 
 function apiProxy() {
@@ -11,7 +12,7 @@ function apiProxy() {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     proxy: apiProxy(),
   },
