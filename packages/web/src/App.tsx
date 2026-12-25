@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { apiUrl } from "./backend.ts";
 import { buildCalculationRequest, type BirthForm } from "./request.ts";
+
+const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 
 const INITIAL_FORM: BirthForm = {
   date_of_birth: "2003-04-20",
@@ -24,7 +27,7 @@ export function App() {
     setRunning(true);
     setOutput("");
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(apiUrl(endpoint, API_BASE), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(buildCalculationRequest(form)),

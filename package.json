@@ -12,6 +12,8 @@
     "fetch-ephe": "bun packages/engine/scripts/fetch-ephe.ts",
     "dev:api": "bun run --filter @vedic-astro/api dev",
     "dev:web": "bun run --filter @vedic-astro/web dev",
+    "build:web": "bun run --filter @vedic-astro/web build",
+    "build:web:prod": "bun run --filter @vedic-astro/web build:prod",
     "deploy:api": "bun run --filter @vedic-astro/api deploy"
   }
 }

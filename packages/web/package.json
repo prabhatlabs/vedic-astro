@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build",
-    "preview": "vite preview",
+    "dev": "bun scripts/run.ts dev",
+    "build": "tsc --noEmit -p tsconfig.json && bun scripts/run.ts build",
+    "build:prod": "tsc --noEmit -p tsconfig.json && bun scripts/run.ts build --prod",
+    "preview": "bun scripts/run.ts preview",
     "test": "bun test",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
