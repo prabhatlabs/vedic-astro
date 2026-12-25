@@ -1,10 +1,8 @@
-import {
-  ENGINE_VERSION,
-  EPHEMERIS_FILES,
-} from "../constants.ts";
+import { ENGINE_VERSION } from "../constants.ts";
 import {
   ayanamsaValue,
   calculateSripatiCusps,
+  ephemerisProvenance,
   julianDayFromUtc,
   libraryVersion,
 } from "../astronomy/ephemeris.ts";
@@ -77,6 +75,7 @@ export function calculateChart(request: CalculationRequest): ChartResult {
       ? bhavaChalit.cusps.map((entry) => entry.madhya)
       : wholeSignMadhyas(lagna);
 
+  const provenance = ephemerisProvenance();
   const conditions = planetaryConditions(grahas);
   const shadbala = calculateShadbala({
     grahas,
@@ -193,10 +192,10 @@ export function calculateChart(request: CalculationRequest): ChartResult {
         "bhava_bala",
         "yogas",
       ],
-      library: "sweph",
+      library: provenance.library,
       library_version: libraryVersion(),
-      ephemeris: "swiss_ephemeris_se1",
-      ephemeris_files: [...EPHEMERIS_FILES],
+      ephemeris: provenance.ephemeris,
+      ephemeris_files: provenance.ephemeris_files,
       calculation_timestamp: calculatedAt,
       warnings,
     },

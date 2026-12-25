@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import "./astronomy/use-native.ts";
 import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { EngineError } from "./errors.ts";

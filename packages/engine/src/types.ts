@@ -359,9 +359,9 @@ export type ChartResult = {
   uncertainty?: UncertaintyResult;
   provenance: {
     modules: string[];
-    library: "sweph";
+    library: "sweph" | "swe3wasm";
     library_version: string;
-    ephemeris: "swiss_ephemeris_se1";
+    ephemeris: "swiss_ephemeris_se1" | "swiss_ephemeris_builtin";
     ephemeris_files: string[];
     calculation_timestamp: string;
     warnings: string[];

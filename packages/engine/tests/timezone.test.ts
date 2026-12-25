@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import "../src/astronomy/use-native.ts";
 import { EngineError } from "../src/errors.ts";
 import { resolveLocalDateTime } from "../src/birth/timezone.ts";
 import { calculateChart } from "../src/calculation/orchestrator.ts";

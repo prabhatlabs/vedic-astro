@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts"
   },
   "bin": {
     "vedic-calc": "./src/cli.ts"
@@ -21,6 +22,7 @@
     "typescript": "^7.1.2"
   },
   "dependencies": {
+    "swe3wasm": "^3.2.0",
     "sweph": "^2.10.4"
   }
 }

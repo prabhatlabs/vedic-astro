@@ -12,3 +12,5 @@ output/*.json
 docs/
 *.md
 !packages/**/*.md
+.wrangler/
+packages/api/.wrangler/

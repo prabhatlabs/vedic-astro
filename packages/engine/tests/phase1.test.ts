@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import "../src/astronomy/use-native.ts";
 import { calculateChart } from "../src/calculation/orchestrator.ts";
 import { houseSystemName } from "../src/astronomy/ephemeris.ts";
 import { planetaryConditions } from "../src/jyotisha/dignity.ts";

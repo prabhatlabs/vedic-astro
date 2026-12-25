@@ -1,3 +1,4 @@
+import "../src/astronomy/use-native.ts";
 import { calculateBody, ensureEphemeris, julianDayUt, setLahiri } from "../src/astronomy/ephemeris.ts";
 
 ensureEphemeris();

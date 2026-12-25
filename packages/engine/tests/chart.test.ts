@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import "../src/astronomy/use-native.ts";
 import sweph from "sweph";
 import { calculateChart } from "../src/calculation/orchestrator.ts";
 import { NAKSHATRA_SPAN } from "../src/constants.ts";
