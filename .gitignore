@@ -8,7 +8,13 @@ packages/engine/ephe/*.se2
 packages/engine/ephe/*.txt
 !packages/engine/ephe/.gitkeep
 output/*.json
+output/*.md
+output/*.meta.json
+output/*.payload.json
+output/insight-*.json
 !output/.gitkeep
+.env
+.env.*
 docs/
 *.md
 !packages/**/*.md

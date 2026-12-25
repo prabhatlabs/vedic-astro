@@ -8,6 +8,7 @@
     "test": "bun run --filter '*' test",
     "typecheck": "bun run --filter '*' typecheck",
     "calc": "bun packages/engine/src/cli.ts",
+    "interpret": "bun packages/interpret/src/cli.ts",
     "fetch-ephe": "bun packages/engine/scripts/fetch-ephe.ts",
     "dev:api": "bun run --filter @vedic-astro/api dev",
     "deploy:api": "bun run --filter @vedic-astro/api deploy"
