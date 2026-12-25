@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import "../src/astronomy/use-native.ts";
 import { join } from "node:path";
 import { calculateChart } from "../src/calculation/orchestrator.ts";
-import type { ChartResult } from "../src/types.ts";
+import type { ChartResult } from "@vedic-astro/shared";
 
 const BIRTH = {
   date_of_birth: "2000-05-15",

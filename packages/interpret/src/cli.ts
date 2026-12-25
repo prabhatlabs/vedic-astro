@@ -1,16 +1,17 @@
 #!/usr/bin/env bun
 
-import { calculateChart, resolveLocalDateTime, type BirthInput, type ChartResult } from "@vedic-astro/engine";
+import { calculateChart, resolveLocalDateTime } from "@vedic-astro/engine";
+import type { BirthInput, ChartResult } from "@vedic-astro/shared";
 import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { InterpretError } from "./errors.ts";
 import { buildProductPayload, serializeProductPayload, type ProductRequest } from "./facts.ts";
-import { insightLooksLikeChartDump, parseInsightJson } from "./insight.ts";
-import { completeInsightJson, resolveModelConfig } from "./openrouter.ts";
+import { generateInsightReport } from "./generate.ts";
+import { resolveModelConfig } from "./openrouter.ts";
 import { assertChartResult } from "./payload.ts";
 import { productNeedsChart, resolveProduct, type HoroscopePeriod, type ProductId } from "./products.ts";
-import { buildUserMessage, loadInsightPrompt } from "./prompt.ts";
-import { buildReportMeta, defaultReportFileName, renderInsightDocument } from "./report.ts";
+import { loadInsightPrompt } from "./prompt.ts";
+import { defaultReportFileName, renderInsightDocument } from "./report.ts";
 
 type CliArgs = {
   product?: string;
@@ -237,36 +238,17 @@ async function main(): Promise<void> {
     return;
   }
 
-  const models = resolveModelConfig();
-  const messages = [
-    { role: "system" as const, content: prompt.text },
-    { role: "user" as const, content: buildUserMessage(product, payloadJson) },
-  ];
-
-  let completion = await completeInsightJson(messages, models);
-  let report;
-  try {
-    report = parseInsightJson(completion.content, product);
-  } catch {
-    completion = await completeInsightJson(messages, models);
-    report = parseInsightJson(completion.content, product);
-  }
-
-  if (insightLooksLikeChartDump(report)) {
-    throw new InterpretError("CHART_DUMP", "Model restated raw chart fields instead of insights");
-  }
-
-  const generatedAt = new Date().toISOString();
-  const meta = buildReportMeta(payload, completion, generatedAt);
-  const document = renderInsightDocument(report, meta);
+  const generated = await generateInsightReport(request, resolveModelConfig());
+  const generatedAt = generated.meta.generated_at;
+  const document = renderInsightDocument(generated.report, generated.meta);
   const outputPath = resolveOutputPath(args.out, defaultReportFileName(payload, generatedAt));
 
   await mkdir(dirname(outputPath), { recursive: true });
   await Bun.write(outputPath, document);
-  await Bun.write(outputPath.replace(/\.json$/, ".meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
+  await Bun.write(outputPath.replace(/\.json$/, ".meta.json"), `${JSON.stringify(generated.meta, null, 2)}\n`);
 
   process.stderr.write(`Wrote ${outputPath}\n`);
-  process.stderr.write(`Served model ${meta.served_model}\n`);
+  process.stderr.write(`Served model ${generated.meta.served_model}\n`);
   if (args.stdout) process.stdout.write(document);
 }
 

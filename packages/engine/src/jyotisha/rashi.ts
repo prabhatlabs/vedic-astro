@@ -1,6 +1,6 @@
 import { RASHIS } from "../constants.ts";
 import { normalizeLongitude, splitDegree } from "../math/angles.ts";
-import type { Rashi } from "../types.ts";
+import type { Rashi } from "@vedic-astro/shared";
 
 export function rashiIndex(longitude: number): number {
   return Math.floor(normalizeLongitude(longitude) / 30);

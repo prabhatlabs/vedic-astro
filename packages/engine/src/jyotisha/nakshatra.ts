@@ -1,6 +1,6 @@
 import { NAKSHATRA_SPAN, NAKSHATRAS, PADA_SPAN, VIMSHOTTARI_LORDS } from "../constants.ts";
 import { normalizeLongitude } from "../math/angles.ts";
-import type { Graha, NakshatraPada } from "../types.ts";
+import type { Graha, NakshatraPada } from "@vedic-astro/shared";
 
 export function nakshatraPada(longitude: number): NakshatraPada {
   const normalized = normalizeLongitude(longitude);

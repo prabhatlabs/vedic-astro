@@ -1,4 +1,4 @@
-import type { Nakshatra } from "../types.ts";
+import type { BabyNameSyllable, Nakshatra } from "@vedic-astro/shared";
 
 const PADA_SYLLABLES: Record<Nakshatra, [string, string, string, string]> = {
   Ashwini: ["Chu", "Che", "Cho", "La"],
@@ -28,13 +28,6 @@ const PADA_SYLLABLES: Record<Nakshatra, [string, string, string, string]> = {
   "Purva Bhadrapada": ["Se", "So", "Da", "Di"],
   "Uttara Bhadrapada": ["Du", "Tha", "Jha", "Da"],
   Revati: ["De", "Do", "Cha", "Chi"],
-};
-
-export type BabyNameSyllable = {
-  nakshatra: Nakshatra;
-  pada: number;
-  syllable: string;
-  all_pada_syllables: [string, string, string, string];
 };
 
 export function babyNameSyllable(nakshatra: Nakshatra, pada: number): BabyNameSyllable {

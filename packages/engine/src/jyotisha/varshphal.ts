@@ -1,17 +1,9 @@
 import { calculateBody, julianDayFromUtc, utcIsoFromJulianDay } from "../astronomy/ephemeris.ts";
 import { calculateChart } from "../calculation/orchestrator.ts";
 import { angularDistance, normalizeLongitude } from "../math/angles.ts";
-import type { ChartResult } from "../types.ts";
+import type { ChartResult, VarshphalResult } from "@vedic-astro/shared";
 import { rashiFromIndex } from "./rashi.ts";
 import { wholeSignHouse } from "./bhava.ts";
-
-export type VarshphalResult = {
-  year: number;
-  solar_return_utc: string;
-  muntha_rashi: ChartResult["lagna"]["rashi"];
-  muntha_house: number;
-  chart: ChartResult;
-};
 
 function sunLongitude(jdUt: number, chart: ChartResult): number {
   return calculateBody(jdUt, "sun", chart.configuration.node_mode, chart.configuration.ayanamsa).longitude;

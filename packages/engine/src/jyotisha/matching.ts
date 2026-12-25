@@ -1,5 +1,13 @@
 import { NAKSHATRAS, RASHI_LORDS } from "../constants.ts";
-import type { ChartResult, ClassicalGraha, Nakshatra, Rashi } from "../types.ts";
+import type {
+  ChartResult,
+  ClassicalGraha,
+  KootaScore,
+  MatchingGender,
+  MatchingResult,
+  Nakshatra,
+  Rashi,
+} from "@vedic-astro/shared";
 import { calculateMangalDosha } from "./dosha.ts";
 
 type Varna = "brahmin" | "kshatriya" | "vaishya" | "shudra";
@@ -21,27 +29,6 @@ type Yoni =
   | "monkey"
   | "mongoose"
   | "lion";
-
-export type KootaScore = {
-  name: string;
-  score: number;
-  max: number;
-  detail: string;
-};
-
-export type MatchingResult = {
-  rule_id: "ashtakoot";
-  version: "1";
-  total: number;
-  max: 36;
-  band: "poor" | "average" | "good" | "excellent";
-  kootas: KootaScore[];
-  mangal: {
-    native: ReturnType<typeof calculateMangalDosha>["status"];
-    partner: ReturnType<typeof calculateMangalDosha>["status"];
-    compatible: boolean;
-  };
-};
 
 const VARNA_RANK: Record<Varna, number> = {
   brahmin: 4,
@@ -262,8 +249,6 @@ function bandFor(total: number): MatchingResult["band"] {
   if (total < 33) return "good";
   return "excellent";
 }
-
-export type MatchingGender = "male" | "female";
 
 export function calculateMatching(
   native: ChartResult,

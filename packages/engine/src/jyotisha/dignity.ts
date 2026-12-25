@@ -18,7 +18,7 @@ import type {
   PanchadhaRelation,
   PlanetaryCondition,
   TatkalikaRelation,
-} from "../types.ts";
+} from "@vedic-astro/shared";
 import { rashiFromIndex } from "./rashi.ts";
 
 function isClassical(graha: GrahaPosition["graha"]): graha is ClassicalGraha {

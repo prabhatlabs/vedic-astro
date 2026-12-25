@@ -1,4 +1,4 @@
-import type { Aspect, CalculationConfig, GrahaPosition, LagnaPosition, TransitGraha } from "../types.ts";
+import type { Aspect, CalculationConfig, GrahaPosition, LagnaPosition, TransitGraha } from "@vedic-astro/shared";
 import { wholeSignHouse } from "./bhava.ts";
 import { calculateDrishti } from "./drishti.ts";
 import { calculateGrahas } from "./positions.ts";

@@ -24,7 +24,7 @@ import { calculateShadbala } from "../jyotisha/shadbala.ts";
 import { calculateBhavaBala } from "../jyotisha/bhava-bala.ts";
 import { calculateYogas } from "../jyotisha/yogas.ts";
 import { calculateUncertainty } from "../jyotisha/uncertainty.ts";
-import type { CalculationRequest, ChartResult, GrahaPosition } from "../types.ts";
+import type { CalculationRequest, ChartResult, GrahaPosition } from "@vedic-astro/shared";
 
 function requireGraha(grahas: GrahaPosition[], name: GrahaPosition["graha"]): GrahaPosition {
   const found = grahas.find((graha) => graha.graha === name);

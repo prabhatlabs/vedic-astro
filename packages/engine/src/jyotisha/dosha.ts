@@ -1,5 +1,5 @@
+import type { ChartResult, DoshaStatus, Graha, GrahaPosition, KaalSarpResult, MangalDoshaResult, Rashi } from "@vedic-astro/shared";
 import { CLASSICAL_GRAHAS } from "../constants.ts";
-import type { ChartResult, Graha, GrahaPosition, Rashi } from "../types.ts";
 import { wholeSignHouse } from "./bhava.ts";
 
 const MANGLIK_HOUSES = new Set([1, 2, 4, 7, 8, 12]);
@@ -17,30 +17,6 @@ const KAAL_SARP_NAMES = [
   "Vishadhara",
   "Sheshanaga",
 ] as const;
-
-export type DoshaStatus = "present" | "absent" | "cancelled" | "indeterminate";
-
-export type MangalDoshaResult = {
-  rule_id: "mangal_dosha";
-  version: "1";
-  status: DoshaStatus;
-  houses_from_lagna: number;
-  houses_from_moon: number;
-  houses_from_venus: number;
-  manglik_references: Array<"lagna" | "chandra" | "shukra">;
-  cancellations: string[];
-  evidence: Record<string, string | number | boolean | string[]>;
-};
-
-export type KaalSarpResult = {
-  rule_id: "kaal_sarp";
-  version: "1";
-  status: DoshaStatus;
-  type: string | null;
-  rahu_house: number;
-  direction: "rahu_to_ketu" | "ketu_to_rahu" | null;
-  evidence: Record<string, string | number | boolean | string[]>;
-};
 
 function requireGraha(grahas: GrahaPosition[], name: Graha): GrahaPosition {
   const found = grahas.find((graha) => graha.graha === name);

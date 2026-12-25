@@ -1,20 +1,12 @@
 import { julianDayFromUtc } from "../astronomy/ephemeris.ts";
-import type { CalculationConfig, ChartResult, TransitGraha } from "../types.ts";
+import type {
+  CalculationConfig,
+  ChartResult,
+  HoroscopePeriod,
+  PeriodTransitResult,
+  TransitGraha,
+} from "@vedic-astro/shared";
 import { calculateTransits } from "./transits.ts";
-
-export type HoroscopePeriod = "daily" | "weekly" | "monthly" | "yearly";
-
-export type TransitSnapshot = {
-  label: string;
-  evaluation_utc: string;
-  grahas: TransitGraha[];
-};
-
-export type PeriodTransitResult = {
-  period: HoroscopePeriod;
-  year?: number;
-  snapshots: TransitSnapshot[];
-};
 
 function addDays(utcIso: string, days: number): string {
   return Temporal.Instant.from(utcIso).add({ hours: Math.round(days * 24) }).toString();

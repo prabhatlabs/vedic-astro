@@ -1,25 +1,7 @@
+import { INSIGHT_SCHEMA_VERSION, type InsightItem, type InsightReport, type ProductId } from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
-import type { ProductId } from "./products.ts";
-import { INSIGHT_SCHEMA_VERSION } from "./versions.ts";
 
-export type InsightItem = {
-  topic: string;
-  prediction: string;
-  timing: string;
-  supporting_facts: string[];
-  confidence: "low" | "moderate" | "high";
-};
-
-export type InsightReport = {
-  schema_version: typeof INSIGHT_SCHEMA_VERSION;
-  product: ProductId;
-  title: string;
-  summary: string;
-  insights: InsightItem[];
-  guidance: string[];
-  cautions: string[];
-  qualifications: string[];
-};
+export type { InsightItem, InsightReport };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);

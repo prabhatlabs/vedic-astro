@@ -1,4 +1,4 @@
-import type { ChartResult, DashaPeriod } from "@vedic-astro/engine";
+import type { ChartResult, DashaPeriod } from "@vedic-astro/shared";
 
 function period(
   partial: Pick<DashaPeriod, "id" | "lord" | "level" | "start" | "end" | "current"> &

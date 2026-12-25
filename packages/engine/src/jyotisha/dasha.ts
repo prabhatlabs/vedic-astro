@@ -5,7 +5,7 @@ import {
   VIMSHOTTARI_YEARS,
 } from "../constants.ts";
 import { normalizeLongitude } from "../math/angles.ts";
-import type { DashaPeriod, Graha, GrahaPosition, Nakshatra } from "../types.ts";
+import type { DashaPeriod, Graha, GrahaPosition, Nakshatra } from "@vedic-astro/shared";
 import { nakshatraPada } from "./nakshatra.ts";
 
 function lordYears(lord: Graha): number {

@@ -1,6 +1,6 @@
 import { IMPLEMENTED_VARGAS } from "../constants.ts";
 import { normalizeLongitude } from "../math/angles.ts";
-import type { ChartPlacement, GrahaPosition, LagnaPosition, Rashi, VargaChart, VargaId } from "../types.ts";
+import type { ChartPlacement, GrahaPosition, LagnaPosition, Rashi, VargaChart, VargaId } from "@vedic-astro/shared";
 import { wholeSignHouse } from "./bhava.ts";
 import { isOddRashi, rashiFromIndex, rashiFromLongitude, rashiModality } from "./rashi.ts";
 

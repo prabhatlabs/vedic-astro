@@ -1,3 +1,13 @@
+export {
+  AYANAMSAS,
+  CLASSICAL_GRAHAS,
+  GRAHAS,
+  HOUSE_METHODS,
+  IMPLEMENTED_VARGAS,
+  NAKSHATRAS,
+  RASHIS,
+} from "@vedic-astro/shared";
+
 export const ENGINE_VERSION = "0.2.0";
 export const EPHEMERIS_FILES = ["sepl_18.se1", "semo_18.se1"] as const;
 export const SUPPORTED_UTC_START = "1800-01-01T00:00:00Z";
@@ -5,73 +15,6 @@ export const SUPPORTED_UTC_END = "2399-12-31T23:59:59Z";
 export const SAVANA_DAYS_PER_YEAR = 360;
 export const NAKSHATRA_SPAN = 360 / 27;
 export const PADA_SPAN = NAKSHATRA_SPAN / 4;
-
-export const GRAHAS = [
-  "Surya",
-  "Chandra",
-  "Mangala",
-  "Budha",
-  "Guru",
-  "Shukra",
-  "Shani",
-  "Rahu",
-  "Ketu",
-] as const;
-
-export const CLASSICAL_GRAHAS = [
-  "Surya",
-  "Chandra",
-  "Mangala",
-  "Budha",
-  "Guru",
-  "Shukra",
-  "Shani",
-] as const;
-
-export const RASHIS = [
-  "Mesha",
-  "Vrishabha",
-  "Mithuna",
-  "Karka",
-  "Simha",
-  "Kanya",
-  "Tula",
-  "Vrishchika",
-  "Dhanu",
-  "Makara",
-  "Kumbha",
-  "Meena",
-] as const;
-
-export const NAKSHATRAS = [
-  "Ashwini",
-  "Bharani",
-  "Krittika",
-  "Rohini",
-  "Mrigashira",
-  "Ardra",
-  "Punarvasu",
-  "Pushya",
-  "Ashlesha",
-  "Magha",
-  "Purva Phalguni",
-  "Uttara Phalguni",
-  "Hasta",
-  "Chitra",
-  "Swati",
-  "Vishakha",
-  "Anuradha",
-  "Jyeshtha",
-  "Mula",
-  "Purva Ashadha",
-  "Uttara Ashadha",
-  "Shravana",
-  "Dhanishta",
-  "Shatabhisha",
-  "Purva Bhadrapada",
-  "Uttara Bhadrapada",
-  "Revati",
-] as const;
 
 export const VIMSHOTTARI_LORDS = [
   "Ketu",
@@ -198,28 +141,6 @@ export const VARA_NAMES = [
   "Shukravara",
   "Shanivara",
 ] as const;
-
-export const IMPLEMENTED_VARGAS = [
-  "D1",
-  "D2",
-  "D3",
-  "D4",
-  "D7",
-  "D9",
-  "D10",
-  "D12",
-  "D16",
-  "D20",
-  "D24",
-  "D27",
-  "D30",
-  "D40",
-  "D45",
-  "D60",
-] as const;
-
-export const AYANAMSAS = ["lahiri", "raman", "krishnamurti", "yukteshwar", "true_citra"] as const;
-export const HOUSE_METHODS = ["whole_sign", "sripati"] as const;
 
 export const DEEP_EXALTATION_DEGREE = {
   Surya: 10,

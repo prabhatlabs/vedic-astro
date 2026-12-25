@@ -14,7 +14,7 @@ import {
 } from "../astronomy/ephemeris.ts";
 import { EngineError } from "../errors.ts";
 import { normalizeLongitude } from "../math/angles.ts";
-import type { CalculationConfig, DailyPanchangaResult, GrahaPosition, PanchangaResult } from "../types.ts";
+import type { CalculationConfig, DailyPanchangaResult, GrahaPosition, PanchangaResult } from "@vedic-astro/shared";
 import { nakshatraPada } from "./nakshatra.ts";
 
 function tithiName(number: number): { name: string; paksha: "shukla" | "krishna" } {

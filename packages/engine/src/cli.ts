@@ -12,7 +12,7 @@ import type {
   Disambiguation,
   NodeMode,
   TimeQuality,
-} from "./types.ts";
+} from "@vedic-astro/shared";
 
 type CliArgs = {
   date?: string;

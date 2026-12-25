@@ -1,28 +1,8 @@
 import { julianDayFromUtc, sunriseJulianDay, sunsetJulianDay, utcIsoFromJulianDay } from "../astronomy/ephemeris.ts";
 import { VARA_NAMES } from "../constants.ts";
 import { resolveLocalDateTime } from "../birth/timezone.ts";
-import type { Ayanamsa } from "../types.ts";
+import type { Ayanamsa, DayWindow, DayWindowsResult } from "@vedic-astro/shared";
 import { calculateDailyPanchanga } from "./panchanga.ts";
-
-export type DayWindow = {
-  name: "rahu_kaal" | "yamaganda" | "gulika";
-  start_utc: string;
-  end_utc: string;
-  part: number;
-};
-
-export type DayWindowsResult = {
-  civil_date: string;
-  timezone: string;
-  latitude: number;
-  longitude: number;
-  vara: string;
-  weekday_index: number;
-  sunrise_utc: string;
-  sunset_utc: string;
-  windows: DayWindow[];
-  daily_panchanga: ReturnType<typeof calculateDailyPanchanga>;
-};
 
 const RAHU_PART = [8, 2, 7, 5, 6, 4, 3];
 const YAMA_PART = [5, 4, 3, 2, 1, 7, 6];

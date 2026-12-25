@@ -1,4 +1,4 @@
-import type { Aspect, Graha, GrahaPosition } from "../types.ts";
+import type { Aspect, Graha, GrahaPosition } from "@vedic-astro/shared";
 import { rashiFromIndex } from "./rashi.ts";
 
 const ASPECTS: Record<Graha, Array<{ offset: number; aspect_type: Aspect["aspect_type"] }>> = {

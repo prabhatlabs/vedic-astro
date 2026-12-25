@@ -1,6 +1,6 @@
 import { IMPLEMENTED_VARGAS } from "../constants.ts";
 import { julianDayFromUtc } from "../astronomy/ephemeris.ts";
-import type { CalculationConfig, GrahaPosition, LagnaPosition, UncertaintyResult } from "../types.ts";
+import type { CalculationConfig, GrahaPosition, LagnaPosition, UncertaintyResult } from "@vedic-astro/shared";
 import { calculateGrahas, calculateLagna } from "./positions.ts";
 import { vargaRashiIndex } from "./varga.ts";
 import { rashiFromIndex } from "./rashi.ts";

@@ -6,7 +6,7 @@ import type {
   HouseAnalysisEntry,
   LagnaPosition,
   Rashi,
-} from "../types.ts";
+} from "@vedic-astro/shared";
 import { wholeSignHouse } from "./bhava.ts";
 import { rashiFromIndex } from "./rashi.ts";
 

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import sweph from "sweph";
 import { EPHEMERIS_FILES } from "../constants.ts";
 import { EngineError } from "../errors.ts";
-import type { Ayanamsa } from "../types.ts";
+import type { Ayanamsa } from "@vedic-astro/shared";
 import type { EphemerisAdapter } from "./adapter.ts";
 import {
   SE_GREG_CAL,

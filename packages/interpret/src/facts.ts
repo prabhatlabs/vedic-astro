@@ -7,14 +7,11 @@ import {
   calculatePeriodTransits,
   calculateSadeSati,
   calculateVarshphal,
-  type ChartResult,
-} from "@vedic-astro/engine";
+} from "@vedic-astro/engine/worker";
+import type { ChartResult, HoroscopePeriod, MatchingGender, ProductId } from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
 import { buildInterpretPayload, serializeInterpretPayload, type InterpretPayload } from "./payload.ts";
-import type { HoroscopePeriod, ProductId } from "./products.ts";
 import { PAYLOAD_VERSION } from "./versions.ts";
-
-export type MatchingGender = "male" | "female";
 
 export type ProductRequest = {
   product: ProductId;

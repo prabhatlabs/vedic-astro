@@ -1,5 +1,5 @@
 import { EngineError } from "../errors.ts";
-import type { Disambiguation } from "../types.ts";
+import type { Disambiguation } from "@vedic-astro/shared";
 
 export type ResolvedBirthTime = {
   local_datetime: string;

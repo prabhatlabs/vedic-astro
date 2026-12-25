@@ -1,5 +1,5 @@
 import { EngineError } from "../errors.ts";
-import type { Ayanamsa } from "../types.ts";
+import type { Ayanamsa } from "@vedic-astro/shared";
 
 export type DateParts = {
   year: number;

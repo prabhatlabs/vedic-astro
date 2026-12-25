@@ -8,9 +8,3 @@ export { calculateDayWindows } from "./jyotisha/day-windows.ts";
 export { babyNameSyllable } from "./jyotisha/names.ts";
 export { calculateVarshphal } from "./jyotisha/varshphal.ts";
 export { calculatePeriodTransits } from "./jyotisha/period-transits.ts";
-export type {
-  BirthInput,
-  CalculationConfig,
-  CalculationRequest,
-  ChartResult,
-} from "./types.ts";

@@ -7,7 +7,7 @@ import type {
   TimeQuality,
   YogaResult,
   YogaStatus,
-} from "../types.ts";
+} from "@vedic-astro/shared";
 import { wholeSignHouse } from "./bhava.ts";
 import { rashiFromIndex, rashiModality } from "./rashi.ts";
 

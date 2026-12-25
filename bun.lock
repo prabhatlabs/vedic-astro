@@ -10,6 +10,8 @@
       "version": "0.1.0",
       "dependencies": {
         "@vedic-astro/engine": "workspace:*",
+        "@vedic-astro/interpret": "workspace:*",
+        "@vedic-astro/shared": "workspace:*",
         "hono": "^5.0.5",
         "swe3wasm": "^3.2.0",
       },
@@ -27,6 +29,7 @@
         "vedic-calc": "./src/cli.ts",
       },
       "dependencies": {
+        "@vedic-astro/shared": "workspace:*",
         "swe3wasm": "^3.2.0",
         "sweph": "^2.10.4",
       },
@@ -43,7 +46,16 @@
       },
       "dependencies": {
         "@vedic-astro/engine": "workspace:*",
+        "@vedic-astro/shared": "workspace:*",
       },
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "typescript": "^7.1.2",
+      },
+    },
+    "packages/shared": {
+      "name": "@vedic-astro/shared",
+      "version": "0.1.0",
       "devDependencies": {
         "@types/bun": "^1.5.0",
         "typescript": "^7.1.2",
@@ -252,6 +264,8 @@
     "@vedic-astro/engine": ["@vedic-astro/engine@workspace:packages/engine"],
 
     "@vedic-astro/interpret": ["@vedic-astro/interpret@workspace:packages/interpret"],
+
+    "@vedic-astro/shared": ["@vedic-astro/shared@workspace:packages/shared"],
 
     "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 

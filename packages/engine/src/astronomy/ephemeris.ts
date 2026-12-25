@@ -1,6 +1,6 @@
 import { EngineError } from "../errors.ts";
 import { normalizeLongitude } from "../math/angles.ts";
-import type { Ayanamsa, NodeMode } from "../types.ts";
+import type { Ayanamsa, NodeMode } from "@vedic-astro/shared";
 import { getEphemerisAdapter } from "./adapter.ts";
 import {
   SE_BIT_DISC_CENTER,

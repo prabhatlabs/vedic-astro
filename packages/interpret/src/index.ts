@@ -6,8 +6,11 @@ export type { ProductPayload, ProductRequest } from "./facts.ts";
 export { loadInsightPrompt, buildUserMessage } from "./prompt.ts";
 export { completeInsightJson, resolveModelConfig } from "./openrouter.ts";
 export { parseInsightJson } from "./insight.ts";
+export { generateInsightReport } from "./generate.ts";
+export type { GeneratedInsight } from "./generate.ts";
 export { buildReportMeta, renderInsightDocument } from "./report.ts";
 export { PRODUCTS, resolveProduct } from "./products.ts";
+export type { InsightDocument, InsightReport, ProductId } from "@vedic-astro/shared";
 export {
   DEFAULT_FALLBACK_MODEL,
   DEFAULT_PRIMARY_MODEL,

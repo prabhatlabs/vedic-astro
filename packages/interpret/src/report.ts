@@ -1,21 +1,9 @@
+import type { InsightMeta, InsightReport } from "@vedic-astro/shared";
 import type { ProductPayload } from "./facts.ts";
-import type { InsightReport } from "./insight.ts";
 import type { OpenRouterResult } from "./openrouter.ts";
 import { INTERPRET_PACKAGE_VERSION, PROMPT_ID, PROMPT_VERSION } from "./versions.ts";
 
-export type ReportMeta = {
-  product: string;
-  calculation_id: string | null;
-  generated_at: string;
-  interpret_version: string;
-  payload_version: string;
-  prompt_id: string;
-  prompt_version: string;
-  requested_models: string[];
-  served_model: string;
-  openrouter_id: string | null;
-  usage: OpenRouterResult["usage"];
-};
+export type ReportMeta = InsightMeta;
 
 export function buildReportMeta(
   payload: ProductPayload,

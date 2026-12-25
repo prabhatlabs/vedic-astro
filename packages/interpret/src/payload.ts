@@ -1,4 +1,4 @@
-import type { ChartResult, DashaPeriod, VargaChart, VargaId } from "@vedic-astro/engine";
+import type { ChartResult, DashaPeriod, VargaChart, VargaId } from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
 import { PAYLOAD_VERSION } from "./versions.ts";
 

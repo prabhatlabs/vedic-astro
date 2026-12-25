@@ -18,11 +18,11 @@ export type {
   DashaPeriod,
   VargaChart,
   VargaId,
-} from "./types.ts";
-export type { MangalDoshaResult, KaalSarpResult } from "./jyotisha/dosha.ts";
-export type { SadeSatiResult } from "./jyotisha/sade-sati.ts";
-export type { MatchingGender, MatchingResult } from "./jyotisha/matching.ts";
-export type { DayWindowsResult } from "./jyotisha/day-windows.ts";
-export type { BabyNameSyllable } from "./jyotisha/names.ts";
-export type { VarshphalResult } from "./jyotisha/varshphal.ts";
-export type { HoroscopePeriod, PeriodTransitResult } from "./jyotisha/period-transits.ts";
+} from "@vedic-astro/shared";
+export type { MangalDoshaResult, KaalSarpResult } from "@vedic-astro/shared";
+export type { SadeSatiResult } from "@vedic-astro/shared";
+export type { MatchingGender, MatchingResult } from "@vedic-astro/shared";
+export type { DayWindowsResult } from "@vedic-astro/shared";
+export type { BabyNameSyllable } from "@vedic-astro/shared";
+export type { VarshphalResult } from "@vedic-astro/shared";
+export type { HoroscopePeriod, PeriodTransitResult } from "@vedic-astro/shared";

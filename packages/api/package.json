@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@vedic-astro/engine": "workspace:*",
+    "@vedic-astro/interpret": "workspace:*",
+    "@vedic-astro/shared": "workspace:*",
     "hono": "^5.0.5",
     "swe3wasm": "^3.2.0"
   },

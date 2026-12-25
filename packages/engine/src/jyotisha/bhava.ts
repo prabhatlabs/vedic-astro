@@ -7,7 +7,7 @@ import type {
   GrahaPosition,
   HouseAnalysisEntry,
   LagnaPosition,
-} from "../types.ts";
+} from "@vedic-astro/shared";
 import { rashiFromLongitude } from "./rashi.ts";
 
 export function wholeSignHouse(planetRashiIndex: number, lagnaRashiIndex: number): number {

@@ -1,6 +1,6 @@
 import { AYANAMSAS, HOUSE_METHODS } from "../constants.ts";
 import { EngineError } from "../errors.ts";
-import type { BirthInput, CalculationConfig, EvaluationInput, TimeQuality } from "../types.ts";
+import type { BirthInput, CalculationConfig, EvaluationInput, TimeQuality } from "@vedic-astro/shared";
 import { resolveLocalDateTime, type ResolvedBirthTime } from "./timezone.ts";
 
 const TIME_QUALITIES: TimeQuality[] = ["exact", "rounded", "estimated", "unknown", "user_provided"];

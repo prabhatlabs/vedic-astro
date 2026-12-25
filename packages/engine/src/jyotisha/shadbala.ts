@@ -22,7 +22,7 @@ import type {
   GrahaPosition,
   LagnaPosition,
   ShadbalaGraha,
-} from "../types.ts";
+} from "@vedic-astro/shared";
 import { julianDayFromUtc } from "../astronomy/ephemeris.ts";
 import { compoundRelation, debilitationLongitude, isClassicalGraha } from "./dignity.ts";
 import { sripatiDrishtiOn } from "./drishti.ts";

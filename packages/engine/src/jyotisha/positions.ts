@@ -1,7 +1,7 @@
 import { GRAHAS } from "../constants.ts";
 import { calculateAscendant, calculateBody, type EphemerisBody } from "../astronomy/ephemeris.ts";
 import { normalizeLongitude } from "../math/angles.ts";
-import type { CalculationConfig, Graha, GrahaPosition, LagnaPosition } from "../types.ts";
+import type { CalculationConfig, Graha, GrahaPosition, LagnaPosition } from "@vedic-astro/shared";
 import { nakshatraPada } from "./nakshatra.ts";
 import { rashiFromLongitude } from "./rashi.ts";
 

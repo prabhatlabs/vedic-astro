@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@vedic-astro/engine": "workspace:*"
+    "@vedic-astro/engine": "workspace:*",
+    "@vedic-astro/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

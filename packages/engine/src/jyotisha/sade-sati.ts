@@ -1,34 +1,16 @@
 import { calculateBody, julianDayFromUtc, utcIsoFromJulianDay } from "../astronomy/ephemeris.ts";
 import { RASHIS } from "../constants.ts";
-import type { CalculationConfig, ChartResult, Rashi } from "../types.ts";
+import type {
+  CalculationConfig,
+  ChartResult,
+  Rashi,
+  SadeSatiPhase,
+  SadeSatiResult,
+  SaturnPeriod,
+  SaturnPeriodKind,
+} from "@vedic-astro/shared";
 import { wholeSignHouse } from "./bhava.ts";
 import { rashiFromLongitude } from "./rashi.ts";
-
-export type SaturnPeriodKind = "sade_sati" | "small_panoti";
-export type SadeSatiPhase = "rising" | "peak" | "setting" | "none";
-
-export type SaturnPeriod = {
-  kind: SaturnPeriodKind;
-  phase: SadeSatiPhase | "fourth" | "eighth";
-  saturn_rashi: Rashi;
-  house_from_moon: number;
-  start: string;
-  end: string;
-  current: boolean;
-};
-
-export type SadeSatiResult = {
-  rule_id: "sade_sati";
-  version: "1";
-  moon_rashi: Rashi;
-  evaluation_at: string;
-  saturn_rashi: Rashi;
-  house_from_moon: number;
-  active: boolean;
-  phase: SadeSatiPhase;
-  small_panoti: boolean;
-  periods: SaturnPeriod[];
-};
 
 function saturnLongitude(jdUt: number, config: CalculationConfig): number {
   return calculateBody(jdUt, "saturn", config.node_mode, config.ayanamsa).longitude;

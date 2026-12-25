@@ -5,7 +5,7 @@ import { houseSystemName } from "../src/astronomy/ephemeris.ts";
 import { planetaryConditions } from "../src/jyotisha/dignity.ts";
 import { vargaRashiIndex } from "../src/jyotisha/varga.ts";
 import { rashiFromIndex } from "../src/jyotisha/rashi.ts";
-import type { GrahaPosition } from "../src/types.ts";
+import type { GrahaPosition } from "@vedic-astro/shared";
 
 const BIRTH = {
   date_of_birth: "2000-05-15",

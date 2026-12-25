@@ -1,28 +1,7 @@
-export const PRODUCTS = [
-  "kundli",
-  "life_report",
-  "brihat_kundli",
-  "matching",
-  "ask_question",
-  "career",
-  "love",
-  "exam",
-  "dasha_phal",
-  "gochar",
-  "horoscope",
-  "sade_sati",
-  "varshphal",
-  "mangal_dosha",
-  "kaal_sarp",
-  "gemstones",
-  "baby_name",
-  "ascendant",
-  "rahukaal",
-  "panchanga_day",
-] as const;
+import { PRODUCTS, type HoroscopePeriod, type ProductId } from "@vedic-astro/shared";
 
-export type ProductId = (typeof PRODUCTS)[number];
-export type HoroscopePeriod = "daily" | "weekly" | "monthly" | "yearly";
+export { PRODUCTS };
+export type { HoroscopePeriod, ProductId };
 
 export const PRODUCT_ALIASES: Record<string, ProductId> = {
   horoscope_2027: "horoscope",

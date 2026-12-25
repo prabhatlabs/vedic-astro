@@ -6,7 +6,7 @@ import type {
   GrahaPosition,
   LagnaPosition,
   ShadbalaGraha,
-} from "../types.ts";
+} from "@vedic-astro/shared";
 import { normalizeLongitude } from "../math/angles.ts";
 import { sripatiDrishtiOn } from "./drishti.ts";
 import { rashiFromLongitude } from "./rashi.ts";
