@@ -1,8 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Raleway", "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --font-sans: "Raleway", "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --color-ivory: #fffef8;
   --color-ivory-deep: #fff9dc;
   --color-parchment: #ffffff;
@@ -71,13 +69,6 @@ body::after {
   z-index: 1;
 }
 
-h1,
-h2,
-h3,
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.03em;
-}
 
 @keyframes pattern-drift {
   from {

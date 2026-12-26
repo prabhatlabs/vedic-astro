@@ -27,7 +27,9 @@ export function Ornament({ className = "" }: OrnamentProps) {
     <div className={`flex items-center justify-center gap-3 text-saffron-deep ${className}`} aria-hidden="true">
       <span className="h-px w-16 bg-gradient-to-r from-transparent to-gold sm:w-24" />
       <span className="h-1.5 w-1.5 rotate-45 bg-saffron" />
-      <LotusMark className="h-7 w-7 text-saffron-deep" />
+      <span className="font-display text-xl text-saffron-deep">
+        ॐ
+      </span>
       <span className="h-1.5 w-1.5 rotate-45 bg-saffron" />
       <span className="h-px w-16 bg-gradient-to-l from-transparent to-gold sm:w-24" />
     </div>
