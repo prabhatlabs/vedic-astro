@@ -1,37 +1,76 @@
 @import "tailwindcss";
 
 @theme {
+  /* Remove Tailwind's default palette and shadows so only project colors exist. */
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
   --font-display: "Cormorant Garamond", "Palatino Linotype", Palatino, "Times New Roman", serif;
   --font-sans: "Poppins", "Segoe UI", sans-serif;
 
-  /* Surfaces */
-  --color-cream: #fffaf0;
-  --color-parchment: #fffdf8;
-  --color-parchment-warm: #fff8e8;
-  --color-ivory: #fbf6ea;
-  --color-ivory-warm: #f7f0e0;
-  --color-ivory-deep: #f3ead4;
+  /*
+   * Naming convention:
+   *   <role>-bg      background / fill color
+   *   <role>-fg      foreground placed on top of <role>-bg
+   *   <role>-text    colored text / icons on neutral surfaces
+   *   <role>-border  borders, dividers, outline strokes
+   *   <role>-soft    subtle accent tint for rings and decorative details
+   *   <role>         base role color for fills, strokes and highlights
+   */
 
-  /* Brand */
-  --color-maroon: #6b2d1a;
-  --color-maroon-deep: #4a1e12;
-  --color-saffron: #d4a017;
-  --color-saffron-deep: #b8860b;
-  --color-gold: #c9a227;
-  --color-gold-soft: #e8d5a3;
+  /* Keywords */
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-  /* Text and lines */
-  --color-ink: #3b2a22;
-  --color-muted: #7a6558;
-  --color-line: #e4d3b0;
+  /* Page and surfaces */
+  --color-page-bg: oklch(98.62% 0.0142 84.58);
+  --color-page-bg-end: oklch(95.63% 0.0225 87.15);
+  --color-surface-bg: oklch(99.42% 0.0069 88.64);
+  --color-surface-alt-bg: oklch(97.38% 0.0167 88);
+  --color-surface-warm-bg: oklch(98.03% 0.0223 87.15);
 
-  /* States */
-  --color-danger: #9b2c2c;
-  --color-success: #2f6b3a;
+  /* Primary — maroon */
+  --color-primary-bg: oklch(38.02% 0.094 37.58);
+  --color-primary-bg-hover: oklch(29.71% 0.0705 36.21);
+  --color-primary-fg: var(--color-surface-bg);
+  --color-primary-text: var(--color-primary-bg);
+
+  /* Secondary — muted warm neutrals */
+  --color-secondary-bg: oklch(93.83% 0.0307 88.38);
+  --color-secondary-border: oklch(87.18% 0.0501 85.13);
+  --color-secondary-fg: oklch(52.35% 0.0336 53.53);
+
+  /* Accent — saffron and gold */
+  --color-accent-bg: oklch(73.5% 0.1462 84.27);
+  --color-accent-fg: var(--color-primary-bg-hover);
+  --color-accent-text: oklch(65.21% 0.1322 81.57);
+  --color-accent: oklch(72.8% 0.138 89.73);
+  --color-accent-soft: oklch(87.65% 0.0684 89.68);
+
+  /* Body copy */
+  --color-body-fg: oklch(30.25% 0.0291 46.32);
+
+  /* Feedback states */
+  --color-danger: oklch(46.5% 0.147 24.94);
+  --color-success: oklch(47.46% 0.0998 147.7);
+
+  /* Shadows — all derived from the palette vars above */
+  --shadow-chip:
+    0 1px 3px 0 color-mix(in srgb, var(--color-primary-bg-hover) 10%, transparent),
+    0 1px 2px -1px color-mix(in srgb, var(--color-primary-bg-hover) 10%, transparent);
+  --shadow-button: 0 10px 24px color-mix(in srgb, var(--color-primary-bg) 18%, transparent);
+  --shadow-card: 0 10px 30px color-mix(in srgb, var(--color-primary-bg) 5%, transparent);
+  --shadow-popover: 0 16px 36px color-mix(in srgb, var(--color-primary-bg) 12%, transparent);
+  --shadow-card-back: 0 24px 50px color-mix(in srgb, var(--color-primary-bg-hover) 28%, transparent);
+  --shadow-card-front: 0 28px 55px color-mix(in srgb, var(--color-primary-bg-hover) 32%, transparent);
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 html,
@@ -40,23 +79,41 @@ body,
   min-height: 100%;
 }
 
+::selection {
+  background-color: var(--color-accent-soft);
+  color: var(--color-body-fg);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+select option {
+  background-color: var(--color-surface-bg);
+  color: var(--color-body-fg);
+}
+
 body {
   margin: 0;
   position: relative;
   overflow-x: hidden;
+  accent-color: var(--color-accent-bg);
+  caret-color: var(--color-primary-bg);
   background:
     radial-gradient(
       900px 420px at 50% 0%,
-      color-mix(in srgb, var(--color-gold-soft) 50%, transparent),
-      transparent 62%
+      color-mix(in srgb, var(--color-accent-soft) 50%, var(--color-transparent)),
+      var(--color-transparent) 62%
     ),
     linear-gradient(
       180deg,
-      var(--color-cream) 0%,
-      var(--color-ivory) 48%,
-      var(--color-ivory-warm) 100%
+      var(--color-page-bg) 0%,
+      var(--color-surface-alt-bg) 48%,
+      var(--color-page-bg-end) 100%
     );
-  color: var(--color-ink);
+  color: var(--color-body-fg);
   font-family: var(--font-sans);
 }
 
@@ -67,8 +124,8 @@ body::before {
   inset: 0;
   z-index: 0;
   opacity: 0.28;
-  background-color: var(--color-gold);
-  /* The SVG is an alpha mask; the visible color comes from --color-gold. */
+  background-color: var(--color-accent);
+  /* The SVG is an alpha mask; the visible color comes from --color-accent. */
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='0.28' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M92 108a13 13 0 1 0 14 16 10 10 0 1 1-14-16z' fill='%23fff' fill-opacity='0.12'/%3E%3Ccircle cx='512' cy='468' r='8'/%3E%3Cellipse cx='512' cy='468' rx='16' ry='4.5' transform='rotate(-22 512 468)'/%3E%3C/g%3E%3Cpath d='M248 286 L249.6 290.2 L254 291.8 L249.6 293.4 L248 297.6 L246.4 293.4 L242 291.8 L246.4 290.2Z' fill='%23fff' fill-opacity='0.18'/%3E%3Ccircle cx='168' cy='512' r='1.2' fill='%23fff' fill-opacity='0.22'/%3E%3Ccircle cx='468' cy='188' r='1.2' fill='%23fff' fill-opacity='0.22'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='0.28' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M92 108a13 13 0 1 0 14 16 10 10 0 1 1-14-16z' fill='%23fff' fill-opacity='0.12'/%3E%3Ccircle cx='512' cy='468' r='8'/%3E%3Cellipse cx='512' cy='468' rx='16' ry='4.5' transform='rotate(-22 512 468)'/%3E%3C/g%3E%3Cpath d='M248 286 L249.6 290.2 L254 291.8 L249.6 293.4 L248 297.6 L246.4 293.4 L242 291.8 L246.4 290.2Z' fill='%23fff' fill-opacity='0.18'/%3E%3Ccircle cx='168' cy='512' r='1.2' fill='%23fff' fill-opacity='0.22'/%3E%3Ccircle cx='468' cy='188' r='1.2' fill='%23fff' fill-opacity='0.22'/%3E%3C/svg%3E");
   -webkit-mask-size: 640px 640px;
@@ -90,7 +147,7 @@ body::after {
   opacity: 0.16;
   transform: translate(-50%, -50%);
   transform-origin: center center;
-  background-color: var(--color-gold);
+  background-color: var(--color-accent);
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none'%3E%3Cg stroke='%23fff' stroke-opacity='0.7' stroke-width='0.7'%3E%3Ccircle r='90'/%3E%3Ccircle r='70'/%3E%3Ccircle r='50'/%3E%3Ccircle r='30'/%3E%3Cpath d='M90 0h-180M0 90v-180M63.6 63.6L-63.6-63.6M63.6-63.6L-63.6 63.6'/%3E%3Ccircle cx='60' cy='0' r='14'/%3E%3Ccircle cx='42.4' cy='42.4' r='14'/%3E%3Ccircle cx='0' cy='60' r='14'/%3E%3Ccircle cx='-42.4' cy='42.4' r='14'/%3E%3Ccircle cx='-60' cy='0' r='14'/%3E%3Ccircle cx='-42.4' cy='-42.4' r='14'/%3E%3Ccircle cx='0' cy='-60' r='14'/%3E%3Ccircle cx='42.4' cy='-42.4' r='14'/%3E%3C/g%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none'%3E%3Cg stroke='%23fff' stroke-opacity='0.7' stroke-width='0.7'%3E%3Ccircle r='90'/%3E%3Ccircle r='70'/%3E%3Ccircle r='50'/%3E%3Ccircle r='30'/%3E%3Cpath d='M90 0h-180M0 90v-180M63.6 63.6L-63.6-63.6M63.6-63.6L-63.6 63.6'/%3E%3Ccircle cx='60' cy='0' r='14'/%3E%3Ccircle cx='42.4' cy='42.4' r='14'/%3E%3Ccircle cx='0' cy='60' r='14'/%3E%3Ccircle cx='-42.4' cy='42.4' r='14'/%3E%3Ccircle cx='-60' cy='0' r='14'/%3E%3Ccircle cx='-42.4' cy='-42.4' r='14'/%3E%3Ccircle cx='0' cy='-60' r='14'/%3E%3Ccircle cx='42.4' cy='-42.4' r='14'/%3E%3C/g%3E%3C/svg%3E");
   -webkit-mask-repeat: no-repeat;
@@ -149,7 +206,7 @@ h3,
 
 .card-lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 36px color-mix(in srgb, var(--color-maroon) 10%, transparent);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--color-primary-bg) 10%, var(--color-transparent));
 }
 
 @keyframes pattern-drift {
@@ -216,11 +273,13 @@ h3,
   0%,
   100% {
     transform: scale(1);
-    filter: drop-shadow(0 0 0 transparent);
+    filter: drop-shadow(0 0 0 var(--color-transparent));
   }
   50% {
     transform: scale(1.04);
-    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-saffron) 35%, transparent));
+    filter: drop-shadow(
+      0 0 10px color-mix(in srgb, var(--color-accent-bg) 35%, var(--color-transparent))
+    );
   }
 }
 

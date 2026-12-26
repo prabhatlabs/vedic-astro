@@ -4,9 +4,9 @@ type SpinnerProps = {
 
 export function Spinner({ label = "Loading" }: SpinnerProps) {
   return (
-    <div className="flex items-center justify-center gap-3 py-10 text-maroon">
+    <div className="flex items-center justify-center gap-3 py-10 text-primary-text">
       <span className="relative flex h-8 w-8 items-center justify-center">
-        <span className="absolute inset-0 animate-spin rounded-full border-2 border-gold-soft border-t-maroon" />
+        <span className="absolute inset-0 animate-spin rounded-full border-2 border-accent-soft border-t-primary-text" />
         ॐ
       </span>
       <span className="text-sm font-medium">{label}</span>

@@ -17,16 +17,16 @@ export function ReportPanel({ chart, insight, insightLoading }: ReportPanelProps
     <div className="grid gap-5">
       <Card title="Calculated Yogas" icon={<LuStar />}>
         {presentYogas.length === 0 ? (
-          <p className="text-sm text-muted">No implemented yoga is marked present in this chart.</p>
+          <p className="text-sm text-secondary-fg">No implemented yoga is marked present in this chart.</p>
         ) : (
           <ul className="grid gap-3">
             {presentYogas.map((yoga) => (
-              <li key={yoga.rule_id} className="rounded-xl border border-line bg-ivory px-4 py-3">
-                <p className="flex items-center gap-2 font-medium text-maroon">
-                  <LuStar className="text-saffron-deep" />
+              <li key={yoga.rule_id} className="rounded-xl border border-secondary-border bg-surface-alt-bg px-4 py-3">
+                <p className="flex items-center gap-2 font-medium text-primary-text">
+                  <LuStar className="text-accent-text" />
                   {yoga.name}
                 </p>
-                <p className="mt-1 text-sm text-muted">{yoga.source}</p>
+                <p className="mt-1 text-sm text-secondary-fg">{yoga.source}</p>
               </li>
             ))}
           </ul>

@@ -150,14 +150,14 @@ function FutureFacts({ chart }: { chart: ChartResult }) {
       />
       <ul className="grid gap-3">
         {periods.map((period) => (
-          <li key={period.id} className="rounded-xl border border-line bg-ivory px-4 py-3">
-            <p className="flex items-center gap-2 font-medium text-maroon">
+          <li key={period.id} className="rounded-xl border border-secondary-border bg-surface-alt-bg px-4 py-3">
+            <p className="flex items-center gap-2 font-medium text-primary-text">
               <IconBadge className="h-8 w-8">
                 <span className="font-display text-base leading-none">{GRAHA_GLYPH[period.lord]}</span>
               </IconBadge>
               {GRAHA_LABEL[period.lord]} mahadasha{period.current ? " · current" : ""}
             </p>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-secondary-fg">
               {formatDateTime(period.start, timeZone)} – {formatDateTime(period.end, timeZone)}
             </p>
           </li>
@@ -194,7 +194,7 @@ function HoroscopeFacts({ chart, period }: { chart: ChartResult; period: Horosco
           ]}
         />
       ) : (
-        <p className="text-sm text-muted">Current transits were not calculated for this chart.</p>
+        <p className="text-sm text-secondary-fg">Current transits were not calculated for this chart.</p>
       )}
     </div>
   );

@@ -72,21 +72,21 @@ export function KundliResultPage() {
     <div className="grid min-w-0 gap-6 pb-4">
       <div className="animate-fade-up flex flex-col items-center gap-5 text-center">
         <Ornament />
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-saffron-deep">Janam Kundli</p>
-        <h1 className="max-w-full break-words font-display text-4xl text-maroon sm:text-5xl lg:text-6xl">
+        <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-text">Janam Kundli</p>
+        <h1 className="max-w-full break-words font-display text-4xl text-primary-text sm:text-5xl lg:text-6xl">
           {form.full_name}&apos;s Kundli
         </h1>
-        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-parchment px-3 py-1">
-            <LuCalendar className="text-saffron-deep" />
+        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-secondary-fg">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-secondary-border bg-surface-bg px-3 py-1">
+            <LuCalendar className="text-accent-text" />
             {formatDate(local.date)}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-parchment px-3 py-1">
-            <LuClock className="text-saffron-deep" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-secondary-border bg-surface-bg px-3 py-1">
+            <LuClock className="text-accent-text" />
             {local.time}
           </span>
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-parchment px-3 py-1">
-            <LuMapPin className="shrink-0 text-saffron-deep" />
+          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-secondary-border bg-surface-bg px-3 py-1">
+            <LuMapPin className="shrink-0 text-accent-text" />
             <span className="truncate">{form.place_of_birth}</span>
           </span>
         </div>

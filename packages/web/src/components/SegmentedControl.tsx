@@ -18,8 +18,8 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <div className="grid w-fit gap-1.5">
-      {label ? <span className="text-sm font-medium text-maroon">{label}</span> : null}
-      <div className="inline-flex w-fit rounded-full border border-line bg-ivory-deep p-1">
+      {label ? <span className="text-sm font-medium text-primary-text">{label}</span> : null}
+      <div className="inline-flex w-fit rounded-full border border-secondary-border bg-secondary-bg p-1">
         {options.map((option) => {
           const active = option.value === value;
           return (
@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({
               type="button"
               onClick={() => onChange(option.value)}
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                active ? "bg-parchment text-maroon shadow-sm" : "text-muted hover:text-maroon"
+                active ? "bg-surface-bg text-primary-text shadow-chip" : "text-secondary-fg hover:text-primary-text"
               }`}
             >
               {option.label}

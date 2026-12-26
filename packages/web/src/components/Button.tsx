@@ -4,10 +4,10 @@ type Variant = "primary" | "secondary" | "ghost";
 
 const VARIANT_CLASS: Record<Variant, string> = {
   primary:
-    "bg-maroon text-parchment hover:bg-maroon-deep shadow-[0_10px_24px] shadow-maroon/[0.18] disabled:bg-gold-soft disabled:text-muted",
+    "bg-primary-bg text-primary-fg hover:bg-primary-bg-hover shadow-button disabled:bg-accent-soft disabled:text-secondary-fg",
   secondary:
-    "border border-maroon/25 bg-parchment text-maroon hover:bg-ivory-deep disabled:text-muted",
-  ghost: "text-maroon hover:bg-ivory-deep disabled:text-muted",
+    "border border-primary-text/25 bg-surface-bg text-primary-text hover:bg-secondary-bg disabled:text-secondary-fg",
+  ghost: "text-primary-text hover:bg-secondary-bg disabled:text-secondary-fg",
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

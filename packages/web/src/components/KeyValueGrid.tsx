@@ -17,12 +17,12 @@ export function KeyValueGrid({ items, columns = 2 }: KeyValueGridProps) {
       className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${columns === 3 ? "lg:grid-cols-3" : ""}`}
     >
       {items.map((item) => (
-        <div key={item.label} className="rounded-xl border border-line/80 bg-ivory/70 px-3 py-2.5">
-          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
-            {item.icon ? <span className="text-saffron-deep">{item.icon}</span> : null}
+        <div key={item.label} className="rounded-xl border border-secondary-border/80 bg-surface-alt-bg/70 px-3 py-2.5">
+          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-secondary-fg">
+            {item.icon ? <span className="text-accent-text">{item.icon}</span> : null}
             {item.label}
           </dt>
-          <dd className="mt-1 text-sm font-medium text-ink">{item.value}</dd>
+          <dd className="mt-1 text-sm font-medium text-body-fg">{item.value}</dd>
         </div>
       ))}
     </dl>
