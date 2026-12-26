@@ -25,10 +25,10 @@ function NorthChart({ chart }: { chart: VargaChart }) {
   const lagnaIndex = rashiIndexOf(chart);
   return (
     <svg viewBox={`0 0 ${NORTH_INDIAN_SIZE} ${NORTH_INDIAN_SIZE}`} className="h-auto w-full" role="img">
-      <rect x="1" y="1" width="398" height="398" fill="#fff8e8" stroke="#c9a227" strokeWidth="2" />
-      <polygon points="200,0 400,200 200,400 0,200" fill="none" stroke="#c9a227" strokeWidth="1.5" />
-      <line x1="0" y1="0" x2="400" y2="400" stroke="#c9a227" strokeWidth="1.5" />
-      <line x1="400" y1="0" x2="0" y2="400" stroke="#c9a227" strokeWidth="1.5" />
+      <rect x="1" y="1" width="398" height="398" className="fill-parchment-warm stroke-gold" strokeWidth="2" />
+      <polygon points="200,0 400,200 200,400 0,200" fill="none" className="stroke-gold" strokeWidth="1.5" />
+      <line x1="0" y1="0" x2="400" y2="400" className="stroke-gold" strokeWidth="1.5" />
+      <line x1="400" y1="0" x2="0" y2="400" className="stroke-gold" strokeWidth="1.5" />
       {NORTH_INDIAN_LAYOUT.map((house) => {
         const rashiNumber = rashiForHouse(lagnaIndex, house.house);
         const occupants = chart.placements.filter((placement) => placement.house === house.house);
@@ -67,14 +67,14 @@ function SouthChart({ chart }: { chart: VargaChart }) {
   const lagnaIndex = rashiIndexOf(chart);
   return (
     <svg viewBox={`0 0 ${SOUTH_INDIAN_SIZE} ${SOUTH_INDIAN_SIZE}`} className="h-auto w-full" role="img">
-      <rect x="1" y="1" width="398" height="398" fill="#fff8e8" stroke="#c9a227" strokeWidth="2" />
+      <rect x="1" y="1" width="398" height="398" className="fill-parchment-warm stroke-gold" strokeWidth="2" />
       {[1, 2, 3].map((step) => (
         <g key={step}>
-          <line x1={step * 100} y1="0" x2={step * 100} y2="400" stroke="#c9a227" strokeWidth="1.5" />
-          <line x1="0" y1={step * 100} x2="400" y2={step * 100} stroke="#c9a227" strokeWidth="1.5" />
+          <line x1={step * 100} y1="0" x2={step * 100} y2="400" className="stroke-gold" strokeWidth="1.5" />
+          <line x1="0" y1={step * 100} x2="400" y2={step * 100} className="stroke-gold" strokeWidth="1.5" />
         </g>
       ))}
-      <rect x="100" y="100" width="200" height="200" fill="#fbf6ea" stroke="#c9a227" strokeWidth="1.5" />
+      <rect x="100" y="100" width="200" height="200" className="fill-ivory stroke-gold" strokeWidth="1.5" />
       {SOUTH_INDIAN_CELLS.map((cell) => {
         const x = cell.col * SOUTH_INDIAN_CELL;
         const y = cell.row * SOUTH_INDIAN_CELL;
@@ -85,7 +85,7 @@ function SouthChart({ chart }: { chart: VargaChart }) {
         return (
           <g key={cell.rashiIndex}>
             {isLagna ? (
-              <line x1={x + 8} y1={y + 8} x2={x + 28} y2={y + 28} stroke="#6b2d1a" strokeWidth="1.5" />
+              <line x1={x + 8} y1={y + 8} x2={x + 28} y2={y + 28} className="stroke-maroon" strokeWidth="1.5" />
             ) : null}
             <text x={x + 8} y={y + 16} className="fill-muted" fontSize="10">
               {cell.rashiIndex + 1}

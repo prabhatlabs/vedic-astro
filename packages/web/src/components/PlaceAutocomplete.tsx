@@ -139,7 +139,7 @@ export function PlaceAutocomplete({
           <ul
             id={listId}
             role="listbox"
-            className="absolute top-[calc(100%+0.25rem)] z-20 max-h-64 w-full overflow-auto rounded-xl border border-line bg-parchment py-1 shadow-[0_16px_36px_rgb(107_45_26_/_0.12)]"
+            className="absolute top-[calc(100%+0.25rem)] z-20 max-h-64 w-full overflow-auto rounded-xl border border-line bg-parchment py-1 shadow-[0_16px_36px] shadow-maroon/[0.12]"
           >
             {loading ? <li className="px-3 py-2 text-muted">Searching places...</li> : null}
             {!loading && searchError ? <li className="px-3 py-2 text-danger">{searchError}</li> : null}

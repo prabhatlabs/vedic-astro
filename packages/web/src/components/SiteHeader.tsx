@@ -5,7 +5,7 @@ export function SiteHeader() {
   const onHome = location.pathname === "/";
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-[#fffaf0]/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <Link to="/" className="flex items-center gap-3">
           <span className="animate-om-breathe flex h-11 w-11 items-center justify-center rounded-full bg-saffron font-display text-2xl text-maroon-deep shadow-sm">

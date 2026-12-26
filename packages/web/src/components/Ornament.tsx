@@ -17,7 +17,7 @@ export function LotusMark({ className = "h-8 w-8" }: OrnamentProps) {
         strokeWidth="2.2"
         strokeLinecap="round"
       />
-      <circle cx="32" cy="30" r="3.2" fill="#fff8e8" />
+      <circle cx="32" cy="30" r="3.2" className="fill-parchment-warm" />
     </svg>
   );
 }

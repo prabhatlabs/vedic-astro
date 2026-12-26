@@ -16,7 +16,7 @@ const PROVIDED = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line/80 bg-[#fffaf0]/90">
+    <footer className="mt-auto border-t border-line/80 bg-cream/90">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)] md:gap-10">
         <div className="grid gap-3">
           <Link to="/" className="flex items-center gap-3">

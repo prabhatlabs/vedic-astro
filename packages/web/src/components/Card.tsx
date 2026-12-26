@@ -15,7 +15,7 @@ export function Card({ title, icon, action, children, className = "", align = "l
 
   return (
     <section
-      className={`card-lift flex h-full min-w-0 flex-col rounded-[1.35rem] border border-line/80 bg-parchment p-5 shadow-[0_10px_30px_rgb(107_45_26_/_0.05)] sm:p-6 ${className}`}
+      className={`card-lift flex h-full min-w-0 flex-col rounded-[1.35rem] border border-line/80 bg-parchment p-5 shadow-[0_10px_30px] shadow-maroon/5 sm:p-6 ${className}`}
     >
       {title || action || icon ? (
         <header className="mb-5">
