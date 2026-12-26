@@ -1,11 +1,26 @@
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import type { ChartResult, InsightDocument } from "@vedic-astro/shared";
-import { ApiError, fetchChart, fetchInsight } from "../../api/client.ts";
-import { buildCalculationRequest, currentEvaluation, INITIAL_FORM, type BirthForm } from "../../request.ts";
+import type {
+  ChartResult,
+  EvaluationInput,
+  HoroscopePeriod,
+  InsightBundle,
+  InsightDocument,
+  ProductId,
+} from "@vedic-astro/shared";
+import { ApiError, fetchChart, fetchInsightBundle } from "../../api/client.ts";
+import {
+  buildCalculationRequest,
+  buildInsightRequest,
+  currentEvaluation,
+  INITIAL_FORM,
+  type BirthForm,
+} from "../../request.ts";
 
 type KundliSessionValue = {
   form: BirthForm;
   chart: ChartResult | null;
+  evaluation: EvaluationInput | null;
+  insights: InsightBundle | null;
   insight: InsightDocument | null;
   chartError: string | null;
   insightError: string | null;
@@ -13,7 +28,8 @@ type KundliSessionValue = {
   insightLoading: boolean;
   setForm: (form: BirthForm) => void;
   generate: (form: BirthForm) => Promise<boolean>;
-  loadInsight: () => Promise<void>;
+  loadInsights: (force?: boolean) => Promise<void>;
+  getInsight: (product?: ProductId, period?: HoroscopePeriod) => InsightDocument | null;
   reset: () => void;
 };
 
@@ -25,10 +41,25 @@ function errorMessage(error: unknown): string {
   return "The request failed.";
 }
 
+function insightFromBundle(
+  bundle: InsightBundle | null,
+  product: ProductId = "kundli",
+  period?: HoroscopePeriod,
+): InsightDocument | null {
+  if (!bundle) return null;
+  if (product === "horoscope") return bundle.horoscope[period ?? "daily"] ?? null;
+  if (product === "career") return bundle.career;
+  if (product === "love") return bundle.love;
+  if (product === "business") return bundle.business;
+  if (product === "dasha_phal") return bundle.dasha_phal;
+  return bundle.kundli;
+}
+
 export function KundliSessionProvider({ children }: { children: ReactNode }) {
   const [form, setForm] = useState<BirthForm>(INITIAL_FORM);
   const [chart, setChart] = useState<ChartResult | null>(null);
-  const [insight, setInsight] = useState<InsightDocument | null>(null);
+  const [evaluation, setEvaluation] = useState<EvaluationInput | null>(null);
+  const [insights, setInsights] = useState<InsightBundle | null>(null);
   const [chartError, setChartError] = useState<string | null>(null);
   const [insightError, setInsightError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -39,7 +70,9 @@ export function KundliSessionProvider({ children }: { children: ReactNode }) {
     () => ({
       form,
       chart,
-      insight,
+      evaluation,
+      insights,
+      insight: insights?.kundli ?? null,
       chartError,
       insightError,
       generating,
@@ -48,32 +81,42 @@ export function KundliSessionProvider({ children }: { children: ReactNode }) {
       async generate(nextForm) {
         setGenerating(true);
         setChartError(null);
-        setInsight(null);
+        setInsights(null);
         setInsightError(null);
+        setInsightLoading(false);
         insightLock.current = false;
         try {
-          const result = await fetchChart(
-            buildCalculationRequest(nextForm, currentEvaluation(nextForm.timezone)),
-          );
+          const nextEvaluation = currentEvaluation(nextForm.timezone);
+          const result = await fetchChart(buildCalculationRequest(nextForm, nextEvaluation));
           setForm(nextForm);
+          setEvaluation(nextEvaluation);
           setChart(result);
           return true;
         } catch (error) {
           setChart(null);
+          setEvaluation(null);
           setChartError(errorMessage(error));
           return false;
         } finally {
           setGenerating(false);
         }
       },
-      async loadInsight() {
-        if (!chart || insight || insightLock.current) return;
+      async loadInsights(force = false) {
+        if (!chart || insights || insightLock.current) return;
+        if (insightError && !force) return;
         insightLock.current = true;
         setInsightLoading(true);
         setInsightError(null);
         try {
-          const result = await fetchInsight(buildCalculationRequest(form));
-          setInsight(result);
+          const year = evaluation ? Number(evaluation.date.slice(0, 4)) : undefined;
+          const result = await fetchInsightBundle(
+            buildInsightRequest(form, {
+              ...(evaluation ? { evaluation } : {}),
+              bundle: true,
+              ...(year !== undefined ? { year } : {}),
+            }),
+          );
+          setInsights(result);
         } catch (error) {
           setInsightError(errorMessage(error));
         } finally {
@@ -81,14 +124,20 @@ export function KundliSessionProvider({ children }: { children: ReactNode }) {
           setInsightLoading(false);
         }
       },
+      getInsight(product = "kundli", period) {
+        return insightFromBundle(insights, product, period);
+      },
       reset() {
         setChart(null);
-        setInsight(null);
+        setEvaluation(null);
+        setInsights(null);
         setChartError(null);
         setInsightError(null);
+        setInsightLoading(false);
+        insightLock.current = false;
       },
     }),
-    [chart, chartError, form, generating, insight, insightError, insightLoading],
+    [chart, chartError, evaluation, form, generating, insightError, insightLoading, insights],
   );
 
   return <KundliSessionContext.Provider value={value}>{children}</KundliSessionContext.Provider>;

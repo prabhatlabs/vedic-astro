@@ -76,11 +76,15 @@ export type {
 } from "./catalog.ts";
 
 export type {
+  HoroscopeInsightBundle,
+  InsightBundle,
   InsightConfidence,
   InsightDocument,
   InsightItem,
   InsightMeta,
+  InsightNative,
   InsightReport,
+  InsightRequest,
   InsightUsage,
   ProductId,
 } from "./insight.ts";

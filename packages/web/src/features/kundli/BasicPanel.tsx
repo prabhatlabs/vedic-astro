@@ -1,7 +1,7 @@
 import type { ChartResult } from "@vedic-astro/shared";
 import { Card } from "../../components/Card.tsx";
 import { KeyValueGrid } from "../../components/KeyValueGrid.tsx";
-import { buildAvakhada } from "../../lib/avakhada.ts";
+import { buildAvakhada, matchNamaAkshara, namaAksharaLabel } from "../../lib/avakhada.ts";
 import { formatDate, formatLocalDateTime, formatTime, titleCase } from "../../lib/format.ts";
 import { GRAHA_LABEL, RASHI_LABEL } from "../../lib/labels.ts";
 import type { BirthForm } from "../../request.ts";
@@ -14,6 +14,7 @@ type BasicPanelProps = {
 export function BasicPanel({ form, chart }: BasicPanelProps) {
   const local = formatLocalDateTime(chart.birth_input.local_datetime);
   const avakhada = buildAvakhada(chart);
+  const namaAkshara = matchNamaAkshara(form.full_name, avakhada.name_syllable);
   const lagnaLord = chart.house_analysis.houses.find((house) => house.house === 1)?.rashi_lord;
 
   return (
@@ -72,6 +73,7 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
             { label: "Charan", value: String(avakhada.charan) },
             { label: "Tatva", value: avakhada.tatva },
             { label: "Name syllable", value: avakhada.name_syllable },
+            { label: "Nama-akshara", value: namaAksharaLabel(namaAkshara) },
           ]}
         />
       </Card>

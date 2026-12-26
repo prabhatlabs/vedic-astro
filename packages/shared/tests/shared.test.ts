@@ -7,5 +7,6 @@ describe("shared contracts", () => {
     expect(RASHIS).toHaveLength(12);
     expect(PRODUCTS).toContain("kundli");
     expect(PRODUCTS).toContain("matching");
+    expect(PRODUCTS).toContain("business");
   });
 });

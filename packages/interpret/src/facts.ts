@@ -7,6 +7,7 @@ import {
   calculatePeriodTransits,
   calculateSadeSati,
   calculateVarshphal,
+  matchNamaAkshara,
 } from "@vedic-astro/engine/worker";
 import type { ChartResult, HoroscopePeriod, MatchingGender, ProductId } from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
@@ -28,6 +29,7 @@ export type ProductRequest = {
   longitude?: number;
   gender?: MatchingGender;
   partner_gender?: MatchingGender;
+  name?: string;
 };
 
 export type ProductPayload = {
@@ -157,6 +159,17 @@ export function buildProductPayload(request: ProductRequest): ProductPayload {
       facts.seventh_house = houseSlice(chart, 7);
       facts.d9_lagna = chart.charts.D9?.ascendant.rashi ?? null;
       facts.shukra = grahaSlice(chart, "Shukra");
+      facts.mangal_dosha = calculateMangalDosha(chart);
+      facts.dasha = dashaSlice(chart);
+      break;
+    }
+    case "business": {
+      const chart = requireChart(request);
+      facts.second_house = houseSlice(chart, 2);
+      facts.seventh_house = houseSlice(chart, 7);
+      facts.tenth_house = houseSlice(chart, 10);
+      facts.eleventh_house = houseSlice(chart, 11);
+      facts.d10_lagna = chart.charts.D10?.ascendant.rashi ?? null;
       facts.dasha = dashaSlice(chart);
       break;
     }
@@ -238,7 +251,20 @@ export function buildProductPayload(request: ProductRequest): ProductPayload {
     case "gochar":
     case "horoscope": {
       const chart = requireChart(request);
-      const period = request.period ?? (request.product === "horoscope" ? "daily" : "daily");
+      const period = request.period ?? "daily";
+      const moon = chart.grahas.find((graha) => graha.graha === "Chandra");
+      if (!moon) throw new InterpretError("INVALID_CHART", "Chart is missing Chandra");
+      facts.lagna = {
+        rashi: chart.lagna.rashi,
+        nakshatra: chart.lagna.nakshatra,
+        pada: chart.lagna.pada,
+      };
+      facts.moon = {
+        rashi: moon.rashi,
+        nakshatra: moon.nakshatra,
+        pada: moon.pada,
+        house: chart.charts.D1?.placements.find((placement) => placement.graha === "Chandra")?.house ?? null,
+      };
       facts.period_transits = calculatePeriodTransits(
         chart,
         period,
@@ -267,6 +293,21 @@ export function buildProductPayload(request: ProductRequest): ProductPayload {
       facts.kaal_sarp = calculateKaalSarp(chart);
       facts.sade_sati = calculateSadeSati(chart, evaluationUtc(request, chart));
       facts.dasha = dashaSlice(chart);
+      const moon = chart.grahas.find((graha) => graha.graha === "Chandra");
+      if (!moon) throw new InterpretError("INVALID_CHART", "Chart is missing Chandra");
+      const nama = babyNameSyllable(moon.nakshatra, moon.pada);
+      const givenName = request.name?.trim() || null;
+      facts.native = {
+        name: givenName,
+        gender: request.gender ?? null,
+      };
+      facts.nama_akshara = {
+        nakshatra: nama.nakshatra,
+        pada: nama.pada,
+        syllable: nama.syllable,
+        given_name: givenName,
+        match: givenName ? matchNamaAkshara(givenName, nama.syllable) : "not_supplied",
+      };
     }
   }
 

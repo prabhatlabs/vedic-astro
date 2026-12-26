@@ -95,6 +95,7 @@ export const PRODUCTS = [
   "ask_question",
   "career",
   "love",
+  "business",
   "exam",
   "dasha_phal",
   "gochar",

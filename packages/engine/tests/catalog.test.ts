@@ -4,7 +4,7 @@ import { calculateChart } from "../src/calculation/orchestrator.ts";
 import { calculateDayWindows } from "../src/jyotisha/day-windows.ts";
 import { calculateKaalSarp, calculateMangalDosha } from "../src/jyotisha/dosha.ts";
 import { calculateMatching } from "../src/jyotisha/matching.ts";
-import { babyNameSyllable } from "../src/jyotisha/names.ts";
+import { babyNameSyllable, matchNamaAkshara } from "../src/jyotisha/names.ts";
 import { calculatePeriodTransits } from "../src/jyotisha/period-transits.ts";
 import { calculateSadeSati } from "../src/jyotisha/sade-sati.ts";
 import { calculateVarshphal, solarReturnErrorArc } from "../src/jyotisha/varshphal.ts";
@@ -51,6 +51,8 @@ describe("catalog calculators", () => {
     const name = babyNameSyllable(moon.nakshatra, moon.pada);
     expect(name.syllable.length).toBeGreaterThan(0);
     expect(name.nakshatra).toBe("Jyeshtha");
+    expect(matchNamaAkshara("Yuvraj", name.syllable)).toBe("matches");
+    expect(matchNamaAkshara("Prabhat", name.syllable)).toBe("does_not_match");
   });
 
   test("computes Rahu Kaal inside local daylight", () => {

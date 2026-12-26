@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   browserTimeZone,
   buildCalculationRequest,
+  buildInsightRequest,
   clockTime,
   createInitialForm,
   currentEvaluation,
@@ -47,8 +48,87 @@ describe("web request", () => {
   test("keeps display-only name and place out of the calculation payload", () => {
     const payload = buildCalculationRequest(SAMPLE_FORM);
     expect(payload).not.toHaveProperty("full_name");
+    expect(payload).not.toHaveProperty("native");
     expect(JSON.stringify(payload)).not.toContain("Prabhat");
     expect(JSON.stringify(payload)).not.toContain("Bilaspur");
+  });
+
+  test("includes name and gender in the insight payload", () => {
+    expect(buildInsightRequest(SAMPLE_FORM)).toEqual({
+      birth: {
+        date_of_birth: "2003-04-20",
+        time_of_birth: "17:35:00",
+        timezone: "Asia/Kolkata",
+        latitude: 22.130416,
+        longitude: 81.87079,
+      },
+      native: {
+        name: "Prabhat Mishra",
+        gender: "male",
+      },
+    });
+  });
+
+  test("sends product and horoscope period in the insight payload", () => {
+    const evaluation = currentEvaluation("Asia/Kolkata", new Date("2026-12-25T16:50:00Z"));
+    expect(
+      buildInsightRequest(SAMPLE_FORM, {
+        evaluation,
+        product: "career",
+      }),
+    ).toEqual({
+      birth: {
+        date_of_birth: "2003-04-20",
+        time_of_birth: "17:35:00",
+        timezone: "Asia/Kolkata",
+        latitude: 22.130416,
+        longitude: 81.87079,
+      },
+      evaluation,
+      native: {
+        name: "Prabhat Mishra",
+        gender: "male",
+      },
+      product: "career",
+    });
+    expect(
+      buildInsightRequest(SAMPLE_FORM, {
+        evaluation,
+        product: "horoscope",
+        period: "monthly",
+      }),
+    ).toMatchObject({
+      product: "horoscope",
+      period: "monthly",
+      evaluation,
+    });
+    expect(buildInsightRequest(SAMPLE_FORM)).not.toHaveProperty("product");
+  });
+
+  test("builds one bundle insight payload for every kundli section", () => {
+    const evaluation = currentEvaluation("Asia/Kolkata", new Date("2026-12-25T16:50:00Z"));
+    expect(
+      buildInsightRequest(SAMPLE_FORM, {
+        evaluation,
+        bundle: true,
+        year: 2026,
+      }),
+    ).toEqual({
+      birth: {
+        date_of_birth: "2003-04-20",
+        time_of_birth: "17:35:00",
+        timezone: "Asia/Kolkata",
+        latitude: 22.130416,
+        longitude: 81.87079,
+      },
+      evaluation,
+      native: {
+        name: "Prabhat Mishra",
+        gender: "male",
+      },
+      bundle: true,
+      year: 2026,
+    });
   });
 
   test("rejects a missing place or unselected coordinates", () => {

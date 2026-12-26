@@ -30,6 +30,22 @@ const PADA_SYLLABLES: Record<Nakshatra, [string, string, string, string]> = {
   Revati: ["De", "Do", "Cha", "Chi"],
 };
 
+export type NamaAksharaMatch = "matches" | "does_not_match" | "could_not_compare";
+
+function latinLetters(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^A-Za-z]/g, "");
+}
+
+export function matchNamaAkshara(fullName: string, syllable: string): NamaAksharaMatch {
+  const firstWord = latinLetters(fullName.trim().split(/\s+/)[0] ?? "");
+  const birthSyllable = latinLetters(syllable);
+  if (!firstWord || !birthSyllable) return "could_not_compare";
+  return firstWord.toLowerCase().startsWith(birthSyllable.toLowerCase()) ? "matches" : "does_not_match";
+}
+
 export function babyNameSyllable(nakshatra: Nakshatra, pada: number): BabyNameSyllable {
   const syllables = PADA_SYLLABLES[nakshatra];
   const syllable = syllables[pada - 1];

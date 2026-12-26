@@ -63,8 +63,8 @@ export function KundliFormPage() {
           Janam Kundli by birth details
         </h1>
         <p className="mt-3 max-w-2xl text-muted">
-          Enter the birth moment and place. The chart is calculated first; the reading is prepared only when you open
-          the free report.
+          Enter the birth moment and place. The chart is calculated first, then every section reading is prepared in
+          one request.
         </p>
 
         <Card className="mt-6">

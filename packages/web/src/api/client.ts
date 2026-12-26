@@ -1,4 +1,11 @@
-import type { ApiErrorBody, CalculationRequest, ChartResult, InsightDocument } from "@vedic-astro/shared";
+import type {
+  ApiErrorBody,
+  CalculationRequest,
+  ChartResult,
+  InsightBundle,
+  InsightDocument,
+  InsightRequest,
+} from "@vedic-astro/shared";
 import { apiUrl } from "../backend.ts";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "";
@@ -23,7 +30,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
   return typeof body.code === "string" && typeof body.message === "string";
 }
 
-async function postJson<T>(path: string, body: CalculationRequest): Promise<T> {
+async function postJson<T>(path: string, body: CalculationRequest | InsightRequest): Promise<T> {
   let response: Response;
   try {
     response = await fetch(apiUrl(path, API_BASE), {
@@ -57,6 +64,10 @@ export function fetchChart(request: CalculationRequest): Promise<ChartResult> {
   return postJson<ChartResult>("/v1/charts", request);
 }
 
-export function fetchInsight(request: CalculationRequest): Promise<InsightDocument> {
+export function fetchInsight(request: InsightRequest): Promise<InsightDocument> {
   return postJson<InsightDocument>("/v1/insights", request);
+}
+
+export function fetchInsightBundle(request: InsightRequest): Promise<InsightBundle> {
+  return postJson<InsightBundle>("/v1/insights", { ...request, bundle: true });
 }

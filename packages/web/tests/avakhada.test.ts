@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ChartResult } from "@vedic-astro/shared";
-import { buildAvakhada, padaSyllable } from "../src/lib/avakhada.ts";
+import { buildAvakhada, matchNamaAkshara, padaSyllable } from "../src/lib/avakhada.ts";
 
 function chartWithMoon(): ChartResult {
   return {
@@ -43,5 +43,11 @@ describe("avakhada", () => {
   test("returns the pada syllable used for nama-akshara", () => {
     expect(padaSyllable("Chitra", 1)).toBe("Pe");
     expect(padaSyllable("Jyeshtha", 4)).toBe("Yu");
+  });
+
+  test("compares the given first name with the birth syllable", () => {
+    expect(matchNamaAkshara("Yuvraj Singh", "Yu")).toBe("matches");
+    expect(matchNamaAkshara("Prabhat Mishra", "Yu")).toBe("does_not_match");
+    expect(matchNamaAkshara("प्रभात", "Yu")).toBe("could_not_compare");
   });
 });

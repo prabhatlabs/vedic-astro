@@ -1,3 +1,5 @@
+import type { CalculationRequest } from "./chart.ts";
+import type { HoroscopePeriod, MatchingGender } from "./catalog.ts";
 import type { PRODUCTS } from "./constants.ts";
 import { INSIGHT_SCHEMA_VERSION } from "./constants.ts";
 
@@ -46,4 +48,28 @@ export type InsightMeta = {
 
 export type InsightDocument = InsightReport & {
   meta: InsightMeta;
+};
+
+export type InsightNative = {
+  name?: string;
+  gender?: MatchingGender;
+};
+
+export type InsightRequest = CalculationRequest & {
+  native?: InsightNative;
+  product?: ProductId;
+  period?: HoroscopePeriod;
+  year?: number;
+  bundle?: boolean;
+};
+
+export type HoroscopeInsightBundle = Record<HoroscopePeriod, InsightDocument>;
+
+export type InsightBundle = {
+  kundli: InsightDocument;
+  career: InsightDocument;
+  love: InsightDocument;
+  business: InsightDocument;
+  dasha_phal: InsightDocument;
+  horoscope: HoroscopeInsightBundle;
 };

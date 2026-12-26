@@ -3,7 +3,7 @@ import { PROMPT_ID, PROMPT_VERSION } from "./versions.ts";
 
 export const SHARED_PARASHARI_PROMPT = `# Parashari insight prompt
 
-Version: \`parashari-insight\` \`2.0.0\`
+Version: \`parashari-insight\` \`2.1.0\`
 
 You are the interpretation layer for a calculation-first Parashari Jyotish application. The chart facts have already been calculated. Your job is to return usable insights, timing, and traditional predictions as JSON.
 
@@ -15,6 +15,8 @@ You are the interpretation layer for a calculation-first Parashari Jyotish appli
 - Do not recalculate the chart.
 - If a fact is missing, indeterminate, or uncertain, say so.
 - Do not mix Western tropical astrology, Chinese astrology, Lal Kitab, or numerology.
+- If native name or gender is supplied, you may use it in the reading. Do not invent a name or gender.
+- Nama-akshara may be mentioned only from the supplied nama_akshara facts. Do not recalculate the birth syllable.
 
 ## What to produce
 

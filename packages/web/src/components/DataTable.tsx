@@ -14,8 +14,8 @@ type DataTableProps<T> = {
 
 export function DataTable<T>({ columns, rows, rowKey }: DataTableProps<T>) {
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-[720px] border-separate border-spacing-0 text-left text-sm">
+    <div className="w-full overflow-x-auto">
+      <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left text-sm">
         <thead>
           <tr>
             {columns.map((column) => (

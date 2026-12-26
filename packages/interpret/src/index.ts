@@ -8,6 +8,8 @@ export { completeInsightJson, resolveModelConfig } from "./openrouter.ts";
 export { parseInsightJson } from "./insight.ts";
 export { generateInsightReport } from "./generate.ts";
 export type { GeneratedInsight } from "./generate.ts";
+export { generateKundliInsightBundle } from "./bundle.ts";
+export type { KundliInsightBundleRequest } from "./bundle.ts";
 export { buildReportMeta, renderInsightDocument } from "./report.ts";
 export { PRODUCTS, resolveProduct } from "./products.ts";
 export type { InsightDocument, InsightReport, ProductId } from "@vedic-astro/shared";

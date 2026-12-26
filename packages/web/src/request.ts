@@ -1,4 +1,10 @@
-import type { CalculationRequest, EvaluationInput } from "@vedic-astro/shared";
+import type {
+  CalculationRequest,
+  EvaluationInput,
+  HoroscopePeriod,
+  InsightRequest,
+  ProductId,
+} from "@vedic-astro/shared";
 
 export type Gender = "male" | "female";
 
@@ -83,6 +89,29 @@ export function buildCalculationRequest(
     },
   };
   if (evaluation) request.evaluation = evaluation;
+  return request;
+}
+
+export type InsightRequestOptions = {
+  evaluation?: EvaluationInput;
+  product?: ProductId;
+  period?: HoroscopePeriod;
+  year?: number;
+  bundle?: boolean;
+};
+
+export function buildInsightRequest(form: BirthForm, options: InsightRequestOptions = {}): InsightRequest {
+  const request: InsightRequest = {
+    ...buildCalculationRequest(form, options.evaluation),
+    native: {
+      name: form.full_name.trim(),
+      gender: form.gender,
+    },
+  };
+  if (options.bundle) request.bundle = true;
+  if (options.product && options.product !== "kundli") request.product = options.product;
+  if (options.period) request.period = options.period;
+  if (options.year !== undefined) request.year = options.year;
   return request;
 }
 

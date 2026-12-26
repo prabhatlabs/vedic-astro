@@ -15,13 +15,15 @@ export function resolveProduct(value: string): ProductId {
 }
 
 export const PRODUCT_FOCUS: Record<ProductId, string> = {
-  kundli: "Give a natal kundli reading: temperament, strengths, cautions, and life direction.",
+  kundli: "Give a natal kundli reading: temperament, strengths, cautions, and life direction. Use the supplied native name and gender when present, and mention nama-akshara only from the supplied facts.",
   life_report: "Give a life report covering personality, work, relationships, wealth, health themes, and current dasha.",
   brihat_kundli: "Give a fuller natal reading using D1, D9, D10, yogas, strengths, doshas, and dasha timing.",
   matching: "Interpret the calculated Ashtakoot score and Mangal compatibility. Do not change the numeric score.",
   ask_question: "Answer the user's question from the calculated chart. Stay inside the question.",
   career: "Read career from the 10th house, its lord, D10, dasha lords, and relevant yogas.",
-  love: "Read partnership from the 7th house, its lord, D9, Shukra, and dasha timing.",
+  love: "Read partnership from the 7th house, its lord, D9, Shukra, Mangal dosha, and dasha timing.",
+  business:
+    "Read business from the 2nd, 7th, 10th, and 11th houses, D10, and current dasha. Do not invent turnover, clients, or dates.",
   exam: "Read education and exam prospects from the 4th and 5th houses, Budha, Guru, and any exam timing facts.",
   dasha_phal: "Interpret the current and upcoming Vimshottari periods. Do not change dasha lords or dates.",
   gochar: "Interpret the supplied transit snapshots against natal Lagna and Chandra.",

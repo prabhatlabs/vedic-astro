@@ -232,3 +232,25 @@ export function buildAvakhada(chart: ChartResult): AvakhadaDetails {
     name_syllable: padaSyllable(moon.nakshatra, moon.pada),
   };
 }
+
+export type NamaAksharaMatch = "matches" | "does_not_match" | "could_not_compare";
+
+function latinLetters(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^A-Za-z]/g, "");
+}
+
+export function matchNamaAkshara(fullName: string, syllable: string): NamaAksharaMatch {
+  const firstWord = latinLetters(fullName.trim().split(/\s+/)[0] ?? "");
+  const birthSyllable = latinLetters(syllable);
+  if (!firstWord || !birthSyllable) return "could_not_compare";
+  return firstWord.toLowerCase().startsWith(birthSyllable.toLowerCase()) ? "matches" : "does_not_match";
+}
+
+export function namaAksharaLabel(match: NamaAksharaMatch): string {
+  if (match === "matches") return "Matches birth syllable";
+  if (match === "does_not_match") return "Does not match birth syllable";
+  return "Could not compare";
+}
