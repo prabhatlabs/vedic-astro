@@ -8,14 +8,17 @@ type Item = {
 
 type KeyValueGridProps = {
   items: Item[];
+  columns?: 2 | 3;
 };
 
-export function KeyValueGrid({ items }: KeyValueGridProps) {
+export function KeyValueGrid({ items, columns = 2 }: KeyValueGridProps) {
   return (
-    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <dl
+      className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${columns === 3 ? "lg:grid-cols-3" : ""}`}
+    >
       {items.map((item) => (
-        <div key={item.label} className="rounded-xl border border-line bg-[#fffdf7] px-3 py-2.5">
-          <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+        <div key={item.label} className="rounded-xl border border-line/80 bg-ivory/70 px-3 py-2.5">
+          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
             {item.icon ? <span className="text-saffron-deep">{item.icon}</span> : null}
             {item.label}
           </dt>

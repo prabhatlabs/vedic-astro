@@ -1,8 +1,62 @@
+import { Link } from "react-router-dom";
+
+const GENERATED = [
+  "Sidereal janam kundli from date, time, and place of birth",
+  "Lahiri ayanamsa planetary positions",
+  "Whole-sign houses counted from the lagna",
+];
+
+const PROVIDED = [
+  "Birth panchang, avakhada, and nama-akshara",
+  "North and South Indian charts with vargas",
+  "Vimshottari dasha periods",
+  "Career, marriage, business, future, and horoscope sections",
+  "A free traditional report from the same kundli",
+];
+
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line bg-white/70">
-      <div className="mx-auto max-w-6xl px-4 py-6 text-center text-xs text-muted">
-        Calculated with Lahiri ayanamsa and whole-sign houses. Interpretations are traditional, not scientific forecasts.
+    <footer className="mt-auto border-t border-line/80 bg-[#fffaf0]/90">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)] md:gap-10">
+        <div className="grid gap-3">
+          <Link to="/" className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-saffron font-display text-xl text-maroon-deep">
+              ॐ
+            </span>
+            <span>
+              <span className="block font-display text-2xl leading-none text-maroon">Vedic Astro</span>
+              <span className="text-[11px] uppercase tracking-[0.2em] text-muted">Janam Kundli</span>
+            </span>
+          </Link>
+          <p className="max-w-sm text-sm leading-6 text-muted">
+            A free Parashari kundli generated from the birth moment, then opened into the traditional sections of the
+            same chart.
+          </p>
+        </div>
+
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-saffron-deep">What we generate</p>
+          <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted">
+            {GENERATED.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-saffron-deep">What you receive</p>
+          <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted">
+            {PROVIDED.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-line/70">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-center text-xs leading-5 text-muted sm:px-6">
+          Interpretations follow traditional Parashari practice. They are guidance from the calculated kundli, not
+          scientific forecasts.
+        </p>
       </div>
     </footer>
   );

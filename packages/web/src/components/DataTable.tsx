@@ -21,7 +21,7 @@ export function DataTable<T>({ columns, rows, rowKey }: DataTableProps<T>) {
             {columns.map((column) => (
               <th
                 key={column.key}
-                className="border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted"
+                className="border-b border-line px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted"
               >
                 {column.header}
               </th>
@@ -30,7 +30,7 @@ export function DataTable<T>({ columns, rows, rowKey }: DataTableProps<T>) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="odd:bg-[#fffdf7]">
+            <tr key={rowKey(row)} className="odd:bg-ivory/80">
               {columns.map((column) => (
                 <td key={column.key} className="border-b border-line/70 px-3 py-2.5 text-ink">
                   {column.render(row)}

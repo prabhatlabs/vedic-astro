@@ -68,6 +68,7 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
       </div>
       <Card title="Avakhada Details" icon={<LuScrollText />}>
         <KeyValueGrid
+          columns={3}
           items={[
             { label: "Varna", value: avakhada.varna },
             { label: "Vashya", value: avakhada.vashya },

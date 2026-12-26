@@ -27,7 +27,7 @@ function PeriodCard({
       type="button"
       onClick={onSelect}
       className={`rounded-2xl border p-4 text-left transition ${
-        selected || period.current ? "border-saffron bg-ivory-deep" : "border-line bg-white hover:border-gold-soft"
+        selected || period.current ? "border-gold bg-ivory-deep" : "border-line bg-parchment hover:border-gold-soft"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -35,7 +35,7 @@ function PeriodCard({
           <IconBadge>
             <span className="font-display text-lg leading-none">{GRAHA_GLYPH[period.lord]}</span>
           </IconBadge>
-          <h3 className="font-display text-2xl font-semibold text-ink">{GRAHA_LABEL[period.lord]}</h3>
+          <h3 className="font-display text-2xl text-maroon">{GRAHA_LABEL[period.lord]}</h3>
         </div>
         {period.current ? <Badge>Active</Badge> : null}
       </div>
@@ -66,19 +66,19 @@ export function DashaPanel({ chart }: DashaPanelProps) {
       <Card title="Vimshottari Dasha" icon={<LuHourglass />}>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Moon nakshatra</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">Moon nakshatra</p>
             <p className="mt-1 font-medium">
               {chart.dashas.moon_nakshatra} · {GRAHA_LABEL[chart.dashas.moon_nakshatra_lord]}
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Balance at birth</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">Balance at birth</p>
             <p className="mt-1 font-medium">
               {GRAHA_LABEL[chart.dashas.balance_at_birth.lord]} · {chart.dashas.balance_at_birth.years.toFixed(2)} years
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Current period</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">Current period</p>
             <p className="mt-1 font-medium">
               {currentMahadasha ? GRAHA_LABEL[currentMahadasha.lord] : "—"}
               {currentAntardasha ? ` / ${GRAHA_LABEL[currentAntardasha.lord]}` : ""}

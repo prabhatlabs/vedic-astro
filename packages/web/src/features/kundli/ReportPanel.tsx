@@ -21,8 +21,8 @@ export function ReportPanel({ chart, insight, insightLoading }: ReportPanelProps
         ) : (
           <ul className="grid gap-3">
             {presentYogas.map((yoga) => (
-              <li key={yoga.rule_id} className="rounded-xl border border-line bg-[#fffdf7] px-4 py-3">
-                <p className="flex items-center gap-2 font-medium text-ink">
+              <li key={yoga.rule_id} className="rounded-xl border border-line bg-ivory px-4 py-3">
+                <p className="flex items-center gap-2 font-medium text-maroon">
                   <LuStar className="text-saffron-deep" />
                   {yoga.name}
                 </p>

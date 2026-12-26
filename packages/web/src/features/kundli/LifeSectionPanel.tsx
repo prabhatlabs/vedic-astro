@@ -150,8 +150,8 @@ function FutureFacts({ chart }: { chart: ChartResult }) {
       />
       <ul className="grid gap-3">
         {periods.map((period) => (
-          <li key={period.id} className="rounded-xl border border-line bg-[#fffdf7] px-4 py-3">
-            <p className="flex items-center gap-2 font-medium text-ink">
+          <li key={period.id} className="rounded-xl border border-line bg-ivory px-4 py-3">
+            <p className="flex items-center gap-2 font-medium text-maroon">
               <IconBadge className="h-8 w-8">
                 <span className="font-display text-base leading-none">{GRAHA_GLYPH[period.lord]}</span>
               </IconBadge>

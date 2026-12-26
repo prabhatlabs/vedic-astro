@@ -14,25 +14,25 @@ type TabsProps<T extends string> = {
 
 export function Tabs<T extends string>({ tabs, value, onChange }: TabsProps<T>) {
   return (
-    <div className="flex flex-wrap justify-center gap-2 border-b border-line pb-3">
-      {tabs.map((tab) => {
-        const active = tab.id === value;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => onChange(tab.id)}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
-              active
-                ? "bg-saffron text-ink"
-                : "text-muted hover:bg-ivory-deep hover:text-ink"
-            }`}
-          >
-            {tab.icon ? <span className="text-base leading-none">{tab.icon}</span> : null}
-            {tab.label}
-          </button>
-        );
-      })}
+    <div className="sticky top-[4.6rem] z-20 -mx-4 min-w-0 border-b border-line/80 px-4 py-3 bg-transparent sm:-mx-6 sm:px-6">
+      <div className="flex min-w-0 w-full justify-start gap-2 overflow-x-auto pb-1 md:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {tabs.map((tab) => {
+          const active = tab.id === value;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onChange(tab.id)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+                active ? "bg-maroon text-parchment" : "text-muted hover:bg-ivory-deep hover:text-maroon"
+              }`}
+            >
+              {tab.icon ? <span className="text-base leading-none">{tab.icon}</span> : null}
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

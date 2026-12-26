@@ -113,8 +113,8 @@ function SouthChart({ chart }: { chart: VargaChart }) {
 
 export function KundliChart({ title, chart, style }: KundliChartProps) {
   return (
-    <figure className="rounded-2xl border border-line bg-[#fffdf7] p-3">
-      <figcaption className="mb-3 text-center font-display text-xl font-semibold text-ink">{title}</figcaption>
+    <figure className="rounded-2xl border border-line bg-ivory p-3">
+      <figcaption className="mb-3 text-center font-display text-xl text-maroon">{title}</figcaption>
       {style === "north" ? <NorthChart chart={chart} /> : <SouthChart chart={chart} />}
     </figure>
   );
