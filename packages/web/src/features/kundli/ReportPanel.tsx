@@ -1,6 +1,9 @@
 import type { ChartResult, InsightDocument } from "@vedic-astro/shared";
 import { LuStar } from "react-icons/lu";
 import { Card } from "../../components/Card.tsx";
+import { EmptyState } from "../../components/EmptyState.tsx";
+import { List } from "../../components/List.tsx";
+import { ListCard } from "../../components/ListCard.tsx";
 import { InsightReading } from "./InsightReading.tsx";
 
 type ReportPanelProps = {
@@ -17,19 +20,18 @@ export function ReportPanel({ chart, insight, insightLoading }: ReportPanelProps
     <div className="grid gap-5">
       <Card title="Calculated Yogas" icon={<LuStar />}>
         {presentYogas.length === 0 ? (
-          <p className="text-sm text-secondary-fg">No implemented yoga is marked present in this chart.</p>
+          <EmptyState variant="inline" message="No implemented yoga is marked present in this chart." />
         ) : (
-          <ul className="grid gap-3">
+          <List gap="md">
             {presentYogas.map((yoga) => (
-              <li key={yoga.rule_id} className="rounded-xl border border-secondary-border bg-surface-alt-bg px-4 py-3">
-                <p className="flex items-center gap-2 font-medium text-primary-text">
-                  <LuStar className="text-accent-text" />
-                  {yoga.name}
-                </p>
-                <p className="mt-1 text-sm text-secondary-fg">{yoga.source}</p>
-              </li>
+              <ListCard
+                key={yoga.rule_id}
+                icon={<LuStar className="text-accent-text" />}
+                title={yoga.name}
+                description={yoga.source}
+              />
             ))}
-          </ul>
+          </List>
         )}
       </Card>
 

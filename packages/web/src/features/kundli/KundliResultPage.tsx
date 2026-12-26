@@ -15,7 +15,10 @@ import {
   LuSun,
 } from "react-icons/lu";
 import { Button } from "../../components/Button.tsx";
+import { Chip } from "../../components/Chip.tsx";
 import { ErrorBanner } from "../../components/ErrorBanner.tsx";
+import { Eyebrow } from "../../components/Eyebrow.tsx";
+import { Heading } from "../../components/Heading.tsx";
 import { Ornament } from "../../components/Ornament.tsx";
 import { Spinner } from "../../components/Spinner.tsx";
 import { Tabs } from "../../components/Tabs.tsx";
@@ -72,23 +75,16 @@ export function KundliResultPage() {
     <div className="grid min-w-0 gap-6 pb-4">
       <div className="animate-fade-up flex flex-col items-center gap-5 text-center">
         <Ornament />
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-text">Janam Kundli</p>
-        <h1 className="max-w-full break-words font-display text-4xl text-primary-text sm:text-5xl lg:text-6xl">
+        <Eyebrow>Janam Kundli</Eyebrow>
+        <Heading as="h1" size="page" className="max-w-full break-words">
           {form.full_name}&apos;s Kundli
-        </h1>
+        </Heading>
         <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-secondary-fg">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-secondary-border bg-surface-bg px-3 py-1">
-            <LuCalendar className="text-accent-text" />
-            {formatDate(local.date)}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-secondary-border bg-surface-bg px-3 py-1">
-            <LuClock className="text-accent-text" />
-            {local.time}
-          </span>
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-secondary-border bg-surface-bg px-3 py-1">
-            <LuMapPin className="shrink-0 text-accent-text" />
+          <Chip icon={<LuCalendar className="text-accent-text" />}>{formatDate(local.date)}</Chip>
+          <Chip icon={<LuClock className="text-accent-text" />}>{local.time}</Chip>
+          <Chip icon={<LuMapPin className="shrink-0 text-accent-text" />} className="max-w-full">
             <span className="truncate">{form.place_of_birth}</span>
-          </span>
+          </Chip>
         </div>
         <Button
           type="button"

@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LuMapPin } from "react-icons/lu";
 import { searchPlaces, type PlaceSuggestion } from "../api/places.ts";
+import { Field } from "./Field.tsx";
+import { Input } from "./Input.tsx";
 
 type PlaceAutocompleteProps = {
   label: string;
@@ -108,64 +110,58 @@ export function PlaceAutocomplete({
   const showList = open && value.trim().length >= 2;
 
   return (
-    <div ref={rootRef} className="grid min-w-0 w-full gap-1.5 text-sm">
-      <label className="inline-flex items-center gap-1.5 font-medium text-primary-text" htmlFor={fieldId}>
-        <span className="text-accent-text">{icon ?? <LuMapPin />}</span>
-        {label}
-      </label>
-      <div className="relative">
-        <LuMapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secondary-fg" />
-        <input
-          id={fieldId}
-          name={name}
-          role="combobox"
-          aria-expanded={showList}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          autoComplete="off"
-          value={value}
-          placeholder="Start typing a city or town"
-          className={`w-full min-w-0 max-w-full rounded-xl border bg-surface-alt-bg/60 py-2.5 pl-9 pr-3 text-body-fg outline-none transition placeholder:text-secondary-fg/70 focus:border-accent-bg focus:ring-2 focus:ring-accent-soft ${
-            error ? "border-danger" : "border-secondary-border"
-          }`}
-          onChange={(event) => {
-            onQueryChange(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
-        />
-        {showList ? (
-          <ul
-            id={listId}
-            role="listbox"
-            className="absolute top-[calc(100%+0.25rem)] z-20 max-h-64 w-full overflow-auto rounded-xl border border-secondary-border bg-surface-bg py-1 shadow-popover"
-          >
-            {loading ? <li className="px-3 py-2 text-secondary-fg">Searching places...</li> : null}
-            {!loading && searchError ? <li className="px-3 py-2 text-danger">{searchError}</li> : null}
-            {!loading && !searchError && suggestions.length === 0 ? (
-              <li className="px-3 py-2 text-secondary-fg">No matching places</li>
-            ) : null}
-            {!loading &&
-              suggestions.map((place, index) => (
-                <li key={place.id} role="option" aria-selected={index === activeIndex}>
-                  <button
-                    type="button"
-                    className={`block w-full px-3 py-2 text-left ${
-                      index === activeIndex ? "bg-secondary-bg text-body-fg" : "text-body-fg hover:bg-surface-alt-bg"
-                    }`}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => choose(place)}
-                  >
-                    {place.label}
-                  </button>
-                </li>
-              ))}
-          </ul>
-        ) : null}
-      </div>
-      {hint && !error ? <span className="text-xs text-secondary-fg">{hint}</span> : null}
-      {error ? <span className="text-xs text-danger">{error}</span> : null}
+    <div ref={rootRef} className="min-w-0 w-full">
+      <Field label={label} htmlFor={fieldId} icon={icon ?? <LuMapPin />} error={error} hint={hint}>
+        <div className="relative">
+          <Input
+            id={fieldId}
+            name={name}
+            role="combobox"
+            aria-expanded={showList}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            autoComplete="off"
+            value={value}
+            placeholder="Start typing a city or town"
+            invalid={Boolean(error)}
+            leadingIcon={<LuMapPin />}
+            onChange={(event) => {
+              onQueryChange(event.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            onKeyDown={onKeyDown}
+          />
+          {showList ? (
+            <ul
+              id={listId}
+              role="listbox"
+              className="absolute top-[calc(100%+0.25rem)] z-20 max-h-64 w-full overflow-auto rounded-xl border border-secondary-border bg-surface-bg py-1 shadow-popover"
+            >
+              {loading ? <li className="px-3 py-2 text-secondary-fg">Searching places...</li> : null}
+              {!loading && searchError ? <li className="px-3 py-2 text-danger">{searchError}</li> : null}
+              {!loading && !searchError && suggestions.length === 0 ? (
+                <li className="px-3 py-2 text-secondary-fg">No matching places</li>
+              ) : null}
+              {!loading &&
+                suggestions.map((place, index) => (
+                  <li key={place.id} role="option" aria-selected={index === activeIndex}>
+                    <button
+                      type="button"
+                      className={`block w-full px-3 py-2 text-left ${
+                        index === activeIndex ? "bg-secondary-bg text-body-fg" : "text-body-fg hover:bg-surface-alt-bg"
+                      }`}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => choose(place)}
+                    >
+                      {place.label}
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          ) : null}
+        </div>
+      </Field>
     </div>
   );
 }

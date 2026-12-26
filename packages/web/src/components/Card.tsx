@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Heading } from "./Heading.tsx";
 import { IconBadge } from "./IconBadge.tsx";
 
 type CardProps = {
@@ -22,11 +23,19 @@ export function Card({ title, icon, action, children, className = "", align = "l
           <div className={`flex items-center gap-3 ${centered ? "flex-col text-center" : "justify-between"}`}>
             <div className={`flex min-w-0 items-center gap-3 ${centered ? "flex-col" : ""}`}>
               {icon ? <IconBadge>{icon}</IconBadge> : null}
-              {title ? <h2 className="font-display text-[1.7rem] leading-none text-primary-text">{title}</h2> : <span />}
+              {title ? (
+                <Heading as="h2" size="card">
+                  {title}
+                </Heading>
+              ) : (
+                <span />
+              )}
             </div>
             {action}
           </div>
-          <div className={`mt-4 h-px ${centered ? "bg-gradient-to-r from-transparent via-accent to-transparent" : "bg-gradient-to-r from-accent via-accent-soft to-transparent"}`} />
+          <div
+            className={`mt-4 h-px ${centered ? "bg-gradient-to-r from-transparent via-accent to-transparent" : "bg-gradient-to-r from-accent via-accent-soft to-transparent"}`}
+          />
         </header>
       ) : null}
       <div className={`flex min-h-0 flex-1 flex-col ${centered ? "text-center" : ""}`}>{children}</div>

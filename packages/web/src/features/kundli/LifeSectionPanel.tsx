@@ -9,8 +9,11 @@ import {
 import { LuBriefcase, LuHeart, LuHourglass, LuOrbit, LuStore } from "react-icons/lu";
 import { Card } from "../../components/Card.tsx";
 import { DataTable } from "../../components/DataTable.tsx";
+import { EmptyState } from "../../components/EmptyState.tsx";
 import { IconBadge } from "../../components/IconBadge.tsx";
 import { KeyValueGrid } from "../../components/KeyValueGrid.tsx";
+import { List } from "../../components/List.tsx";
+import { ListCard } from "../../components/ListCard.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { formatDateTime } from "../../lib/format.ts";
 import { GRAHA_GLYPH, GRAHA_LABEL, RASHI_LABEL } from "../../lib/labels.ts";
@@ -148,21 +151,20 @@ function FutureFacts({ chart }: { chart: ChartResult }) {
           { label: "Current dasha", value: formatDashaFocus(chart) },
         ]}
       />
-      <ul className="grid gap-3">
+      <List gap="md">
         {periods.map((period) => (
-          <li key={period.id} className="rounded-xl border border-secondary-border bg-surface-alt-bg px-4 py-3">
-            <p className="flex items-center gap-2 font-medium text-primary-text">
+          <ListCard
+            key={period.id}
+            icon={
               <IconBadge className="h-8 w-8">
                 <span className="font-display text-base leading-none">{GRAHA_GLYPH[period.lord]}</span>
               </IconBadge>
-              {GRAHA_LABEL[period.lord]} mahadasha{period.current ? " · current" : ""}
-            </p>
-            <p className="mt-1 text-sm text-secondary-fg">
-              {formatDateTime(period.start, timeZone)} – {formatDateTime(period.end, timeZone)}
-            </p>
-          </li>
+            }
+            title={`${GRAHA_LABEL[period.lord]} mahadasha${period.current ? " · current" : ""}`}
+            description={`${formatDateTime(period.start, timeZone)} – ${formatDateTime(period.end, timeZone)}`}
+          />
         ))}
-      </ul>
+      </List>
     </div>
   );
 }
@@ -194,7 +196,7 @@ function HoroscopeFacts({ chart, period }: { chart: ChartResult; period: Horosco
           ]}
         />
       ) : (
-        <p className="text-sm text-secondary-fg">Current transits were not calculated for this chart.</p>
+        <EmptyState variant="inline" message="Current transits were not calculated for this chart." />
       )}
     </div>
   );

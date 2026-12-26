@@ -18,11 +18,16 @@ import {
 } from "react-icons/lu";
 import { Button } from "../../components/Button.tsx";
 import { Card } from "../../components/Card.tsx";
+import { Chip } from "../../components/Chip.tsx";
 import { ErrorBanner } from "../../components/ErrorBanner.tsx";
+import { Heading } from "../../components/Heading.tsx";
+import { IconList } from "../../components/IconList.tsx";
 import { KundliHeroArt } from "../../components/KundliHeroArt.tsx";
 import { PlaceAutocomplete } from "../../components/PlaceAutocomplete.tsx";
+import { SectionHeader } from "../../components/SectionHeader.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { SelectField } from "../../components/SelectField.tsx";
+import { Text } from "../../components/Text.tsx";
 import { TextField } from "../../components/TextField.tsx";
 import type { PlaceSuggestion } from "../../api/places.ts";
 import {
@@ -87,22 +92,21 @@ export function KundliFormPage() {
     <div className="grid gap-20 sm:gap-24">
       <section className="grid items-center justify-items-center gap-10 text-center lg:min-h-[calc(100vh-11rem)]">
         <div className="animate-fade-up mx-auto max-w-3xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-secondary-border bg-surface-bg/80 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-primary-text">
-            <span className="font-display text-base leading-none">ॐ</span>
+          <Chip variant="eyebrow" icon={<span className="font-display text-base leading-none">ॐ</span>}>
             Free Parashari kundli
-          </p>
-          <h1 className="mt-6 font-display text-[3.15rem] leading-[0.95] text-primary-text sm:text-6xl lg:text-7xl">
+          </Chip>
+          <Heading as="h1" size="hero" className="mt-6">
             Your janam kundli, drawn from the birth moment
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-secondary-fg">
+          </Heading>
+          <Text variant="lead" className="mx-auto mt-5 max-w-2xl">
             Enter the date, time, and place of birth. Vedic Astro calculates the sidereal chart first, then opens
             panchang, vargas, dasha, and the life sections from that same kundli.
-          </p>
+          </Text>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button type="button" className="px-6 py-3" onClick={goTo("birth-form")}>
+            <Button type="button" size="lg" onClick={goTo("birth-form")}>
               Generate Kundli
             </Button>
-            <Button type="button" variant="secondary" className="px-6 py-3" onClick={goTo("how-it-works")}>
+            <Button type="button" variant="secondary" size="lg" onClick={goTo("how-it-works")}>
               How it works
             </Button>
           </div>
@@ -113,14 +117,12 @@ export function KundliFormPage() {
       </section>
 
       <section id="birth-form" className="scroll-mt-28 grid gap-8">
-        <div className="animate-fade-up mx-auto max-w-2xl text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-text">Birth details</p>
-          <h2 className="mt-2 font-display text-4xl text-primary-text sm:text-5xl">Enter the moment of birth</h2>
-          <p className="mt-3 text-sm leading-6 text-secondary-fg">
-            Name and gender are used in the free report. Choose a place suggestion so latitude, longitude, and timezone
-            stay aligned with the chart.
-          </p>
-        </div>
+        <SectionHeader
+          className="animate-fade-up"
+          eyebrow="Birth details"
+          title="Enter the moment of birth"
+          description="Name and gender are used in the free report. Choose a place suggestion so latitude, longitude, and timezone stay aligned with the chart."
+        />
 
         <div className="animate-fade-up-delay-2 grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(17rem,0.75fr)]">
           <Card title="Birth details" icon={<LuScrollText />}>
@@ -186,7 +188,7 @@ export function KundliFormPage() {
                 onSelect={selectPlace}
               />
               {chartError ? <ErrorBanner title="Could not generate the kundli" message={chartError} /> : null}
-              <Button type="submit" disabled={generating} className="mt-2 w-full py-3 text-base">
+              <Button type="submit" size="lg" disabled={generating} className="mt-2 w-full text-base">
                 <LuSparkles />
                 {generating ? "Calculating kundli..." : "Generate Kundli"}
               </Button>
@@ -194,119 +196,103 @@ export function KundliFormPage() {
           </Card>
 
           <Card title="What the chart includes" icon={<LuStar />} className="flex h-full flex-col">
-            <ul className="grid gap-4 text-sm leading-6 text-secondary-fg">
-              <li className="flex gap-3">
-                <LuSun className="mt-1 shrink-0 text-accent-text" />
-                Birth panchang, lagna, avakhada, and nama-akshara
-              </li>
-              <li className="flex gap-3">
-                <LuScrollText className="mt-1 shrink-0 text-accent-text" />
-                North and South Indian charts with D1, D9, D10, and other vargas
-              </li>
-              <li className="flex gap-3">
-                <LuClock className="mt-1 shrink-0 text-accent-text" />
-                Vimshottari mahadasha, antardasha, and pratyantardasha
-              </li>
-              <li className="flex gap-3">
-                <LuSparkles className="mt-1 shrink-0 text-accent-text" />
-                Career, marriage, business, future, horoscope, and a free report
-              </li>
-            </ul>
+            <IconList
+              items={[
+                { icon: <LuSun />, content: "Birth panchang, lagna, avakhada, and nama-akshara" },
+                { icon: <LuScrollText />, content: "North and South Indian charts with D1, D9, D10, and other vargas" },
+                { icon: <LuClock />, content: "Vimshottari mahadasha, antardasha, and pratyantardasha" },
+                { icon: <LuSparkles />, content: "Career, marriage, business, future, horoscope, and a free report" },
+              ]}
+            />
             <div className="mt-auto border-t border-secondary-border/80 pt-5">
-              <p className="flex items-center gap-2 font-medium text-primary-text">
+              <Text variant="emphasis" className="flex items-center gap-2">
                 <LuCompass className="text-accent-text" />
                 Lahiri ayanamsa, whole-sign houses
-              </p>
-              <p className="mt-2 text-sm leading-6 text-secondary-fg">
+              </Text>
+              <Text variant="description" className="mt-2">
                 Exact birth time sharpens the lagna. House positions and dasha balance depend on the recorded time.
-              </p>
+              </Text>
             </div>
           </Card>
         </div>
       </section>
 
       <section id="how-it-works" className="scroll-mt-28 grid gap-8">
-        <div className="text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-text">How it works</p>
-          <h2 className="mt-2 font-display text-4xl text-primary-text sm:text-5xl">From birth details to a full kundli</h2>
-        </div>
+        <SectionHeader eyebrow="How it works" title="From birth details to a full kundli" />
         <div className="grid gap-5 md:grid-cols-3">
           <Card align="center" title="1. Enter the birth" icon={<LuUser />}>
-            <p className="text-sm leading-6 text-secondary-fg">
+            <Text variant="description">
               Add name, gender, date, time, timezone, and birth place. The place suggestion stores the coordinates used
               for the chart.
-            </p>
+            </Text>
           </Card>
           <Card align="center" title="2. Calculate the chart" icon={<LuOrbit />}>
-            <p className="text-sm leading-6 text-secondary-fg">
+            <Text variant="description">
               The app computes lagna, graha positions, panchang, vargas, yogas, and the Vimshottari dasha timeline from
               that birth moment.
-            </p>
+            </Text>
           </Card>
           <Card align="center" title="3. Read each section" icon={<LuBookOpen />}>
-            <p className="text-sm leading-6 text-secondary-fg">
+            <Text variant="description">
               Basic, charts, dasha, career, marriage, business, future, horoscope, and the free report all use the same
               calculated kundli.
-            </p>
+            </Text>
           </Card>
         </div>
       </section>
 
       <section id="included" className="scroll-mt-28 grid gap-8">
-        <div className="text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-text">On this site</p>
-          <h2 className="mt-2 font-display text-4xl text-primary-text sm:text-5xl">What the kundli includes</h2>
-        </div>
+        <SectionHeader eyebrow="On this site" title="What the kundli includes" />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <Card align="center" title="Panchang" icon={<LuSun />}>
-            <p className="text-sm leading-6 text-secondary-fg">
+            <Text variant="description">
               Tithi, vara, nakshatra, yoga, karana, sunrise, and sunset for the birth day.
-            </p>
+            </Text>
           </Card>
           <Card align="center" title="Vargas" icon={<LuScrollText />}>
-            <p className="text-sm leading-6 text-secondary-fg">
+            <Text variant="description">
               D1 lagna with D9 navamsa and other divisional charts in North or South style.
-            </p>
+            </Text>
           </Card>
           <Card align="center" title="Dasha" icon={<LuHourglass />}>
-            <p className="text-sm leading-6 text-secondary-fg">
+            <Text variant="description">
               Moon nakshatra, dasha balance at birth, and the current mahadasha periods.
-            </p>
+            </Text>
           </Card>
           <Card align="center" title="Life sections" icon={<LuBriefcase />}>
-            <p className="text-sm leading-6 text-secondary-fg">
+            <Text variant="description">
               Career, marriage, business, future timing, and daily to yearly horoscope facts from the same chart.
-            </p>
+            </Text>
           </Card>
         </div>
         <Card>
           <div className="grid gap-6 text-center md:grid-cols-3">
             <div>
-              <p className="flex items-center justify-center gap-2 font-medium text-primary-text">
+              <Text variant="emphasis" className="flex items-center justify-center gap-2">
                 <LuHeart className="text-accent-text" />
                 Traditional reading
-              </p>
-              <p className="mt-2 text-sm leading-6 text-secondary-fg">
+              </Text>
+              <Text variant="description" className="mt-2">
                 Interpretations follow Parashari practice. They are traditional guidance, not scientific forecasts.
-              </p>
+              </Text>
             </div>
             <div>
-              <p className="flex items-center justify-center gap-2 font-medium text-primary-text">
+              <Text variant="emphasis" className="flex items-center justify-center gap-2">
                 <LuStar className="text-accent-text" />
                 Avakhada and nama
-              </p>
-              <p className="mt-2 text-sm leading-6 text-secondary-fg">
+              </Text>
+              <Text variant="description" className="mt-2">
                 Varna, yoni, gana, nadi, and the birth name syllable are shown with the rest of the basic details.
-              </p>
+              </Text>
             </div>
             <div>
-              <p className="flex items-center justify-center gap-2 font-medium text-primary-text">
+              <Text variant="emphasis" className="flex items-center justify-center gap-2">
                 <LuSparkles className="text-accent-text" />
                 One kundli, every section
-              </p>
-              <p className="mt-2 text-sm leading-6 text-secondary-fg">
+              </Text>
+              <Text variant="description" className="mt-2">
                 After the chart is ready, every reading is prepared together so each tab can open from the same result.
-              </p>
+              </Text>
             </div>
           </div>
         </Card>

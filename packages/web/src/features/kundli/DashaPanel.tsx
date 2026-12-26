@@ -3,7 +3,11 @@ import type { ChartResult, DashaPeriod } from "@vedic-astro/shared";
 import { LuHourglass } from "react-icons/lu";
 import { Badge } from "../../components/Badge.tsx";
 import { Card } from "../../components/Card.tsx";
+import { Heading } from "../../components/Heading.tsx";
 import { IconBadge } from "../../components/IconBadge.tsx";
+import { SelectableCard } from "../../components/SelectableCard.tsx";
+import { Stat } from "../../components/Stat.tsx";
+import { Text } from "../../components/Text.tsx";
 import { formatDateTime } from "../../lib/format.ts";
 import { GRAHA_GLYPH, GRAHA_LABEL } from "../../lib/labels.ts";
 
@@ -23,26 +27,22 @@ function PeriodCard({
   onSelect: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={`rounded-2xl border p-4 text-left transition ${
-        selected || period.current ? "border-accent bg-secondary-bg" : "border-secondary-border bg-surface-bg hover:border-accent-soft"
-      }`}
-    >
+    <SelectableCard selected={selected || period.current} onClick={onSelect}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <IconBadge>
             <span className="font-display text-lg leading-none">{GRAHA_GLYPH[period.lord]}</span>
           </IconBadge>
-          <h3 className="font-display text-2xl text-primary-text">{GRAHA_LABEL[period.lord]}</h3>
+          <Heading as="h3" size="sub">
+            {GRAHA_LABEL[period.lord]}
+          </Heading>
         </div>
         {period.current ? <Badge>Active</Badge> : null}
       </div>
-      <p className="mt-1 text-xs text-secondary-fg">
+      <Text variant="small" className="mt-1">
         {formatDateTime(period.start, timeZone)} – {formatDateTime(period.end, timeZone)}
-      </p>
-    </button>
+      </Text>
+    </SelectableCard>
   );
 }
 
@@ -65,25 +65,16 @@ export function DashaPanel({ chart }: DashaPanelProps) {
     <div className="grid gap-5">
       <Card title="Vimshottari Dasha" icon={<LuHourglass />}>
         <div className="grid gap-3 sm:grid-cols-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-secondary-fg">Moon nakshatra</p>
-            <p className="mt-1 font-medium">
-              {chart.dashas.moon_nakshatra} · {GRAHA_LABEL[chart.dashas.moon_nakshatra_lord]}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-secondary-fg">Balance at birth</p>
-            <p className="mt-1 font-medium">
-              {GRAHA_LABEL[chart.dashas.balance_at_birth.lord]} · {chart.dashas.balance_at_birth.years.toFixed(2)} years
-            </p>
-          </div>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-secondary-fg">Current period</p>
-            <p className="mt-1 font-medium">
-              {currentMahadasha ? GRAHA_LABEL[currentMahadasha.lord] : "—"}
-              {currentAntardasha ? ` / ${GRAHA_LABEL[currentAntardasha.lord]}` : ""}
-            </p>
-          </div>
+          <Stat label="Moon nakshatra">
+            {chart.dashas.moon_nakshatra} · {GRAHA_LABEL[chart.dashas.moon_nakshatra_lord]}
+          </Stat>
+          <Stat label="Balance at birth">
+            {GRAHA_LABEL[chart.dashas.balance_at_birth.lord]} · {chart.dashas.balance_at_birth.years.toFixed(2)} years
+          </Stat>
+          <Stat label="Current period">
+            {currentMahadasha ? GRAHA_LABEL[currentMahadasha.lord] : "—"}
+            {currentAntardasha ? ` / ${GRAHA_LABEL[currentAntardasha.lord]}` : ""}
+          </Stat>
         </div>
       </Card>
 
