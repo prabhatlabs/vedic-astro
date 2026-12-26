@@ -30,7 +30,7 @@ export function DataTable<T>({ columns, rows, rowKey }: DataTableProps<T>) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="odd:bg-ivory/60">
+            <tr key={rowKey(row)} className="odd:bg-[#fffdf7]">
               {columns.map((column) => (
                 <td key={column.key} className="border-b border-line/70 px-3 py-2.5 text-ink">
                   {column.render(row)}

@@ -49,7 +49,7 @@ function NorthChart({ chart }: { chart: VargaChart }) {
                 x={house.planets.x}
                 y={house.planets.y + index * 13}
                 textAnchor="middle"
-                className="fill-maroon"
+                className="fill-ink"
                 fontSize="11"
                 fontWeight="600"
               >
@@ -97,7 +97,7 @@ function SouthChart({ chart }: { chart: VargaChart }) {
                 x={x + 50}
                 y={y + 38 + index * 12}
                 textAnchor="middle"
-                className="fill-maroon"
+                className="fill-ink"
                 fontSize="10"
                 fontWeight="600"
               >
@@ -113,8 +113,8 @@ function SouthChart({ chart }: { chart: VargaChart }) {
 
 export function KundliChart({ title, chart, style }: KundliChartProps) {
   return (
-    <figure className="rounded-2xl border border-line bg-ivory p-3">
-      <figcaption className="mb-3 text-center font-display text-xl text-maroon">{title}</figcaption>
+    <figure className="rounded-2xl border border-line bg-[#fffdf7] p-3">
+      <figcaption className="mb-3 text-center font-display text-xl font-semibold text-ink">{title}</figcaption>
       {style === "north" ? <NorthChart chart={chart} /> : <SouthChart chart={chart} />}
     </figure>
   );

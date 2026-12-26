@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { LuMapPin } from "react-icons/lu";
 import { searchPlaces, type PlaceSuggestion } from "../api/places.ts";
 
 type PlaceAutocompleteProps = {
   label: string;
   name: string;
   value: string;
+  icon?: ReactNode;
   error?: string | undefined;
   hint?: string | undefined;
   onQueryChange: (value: string) => void;
@@ -15,6 +17,7 @@ export function PlaceAutocomplete({
   label,
   name,
   value,
+  icon,
   error,
   hint,
   onQueryChange,
@@ -106,10 +109,12 @@ export function PlaceAutocomplete({
 
   return (
     <div ref={rootRef} className="grid min-w-0 w-full gap-1.5 text-sm">
-      <label className="font-medium text-maroon" htmlFor={fieldId}>
+      <label className="inline-flex items-center gap-1.5 font-medium text-ink" htmlFor={fieldId}>
+        <span className="text-saffron-deep">{icon ?? <LuMapPin />}</span>
         {label}
       </label>
       <div className="relative">
+        <LuMapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input
           id={fieldId}
           name={name}
@@ -120,7 +125,7 @@ export function PlaceAutocomplete({
           autoComplete="off"
           value={value}
           placeholder="Start typing a city or town"
-          className={`w-full min-w-0 max-w-full rounded-xl border bg-parchment px-3 py-2.5 text-ink outline-none transition placeholder:text-muted/70 focus:border-saffron focus:ring-2 focus:ring-gold-soft ${
+          className={`w-full min-w-0 max-w-full rounded-xl border bg-white py-2.5 pl-9 pr-3 text-ink outline-none transition placeholder:text-muted/70 focus:border-saffron-deep focus:ring-2 focus:ring-saffron/40 ${
             error ? "border-danger" : "border-line"
           }`}
           onChange={(event) => {
@@ -134,7 +139,7 @@ export function PlaceAutocomplete({
           <ul
             id={listId}
             role="listbox"
-            className="absolute top-[calc(100%+0.25rem)] z-20 max-h-64 w-full overflow-auto rounded-xl border border-line bg-parchment py-1 shadow-[0_12px_28px_rgb(107_45_26_/_0.12)]"
+            className="absolute top-[calc(100%+0.25rem)] z-20 max-h-64 w-full overflow-auto rounded-xl border border-line bg-white py-1 shadow-[0_20px_60px_rgb(0_0_0_/_0.12)]"
           >
             {loading ? <li className="px-3 py-2 text-muted">Searching places...</li> : null}
             {!loading && searchError ? <li className="px-3 py-2 text-danger">{searchError}</li> : null}
@@ -147,7 +152,7 @@ export function PlaceAutocomplete({
                   <button
                     type="button"
                     className={`block w-full px-3 py-2 text-left ${
-                      index === activeIndex ? "bg-ivory-deep text-maroon" : "text-ink hover:bg-ivory"
+                      index === activeIndex ? "bg-ivory-deep text-ink" : "text-ink hover:bg-ivory"
                     }`}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => choose(place)}

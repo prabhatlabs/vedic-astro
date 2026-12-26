@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 type Tone = "gold" | "maroon" | "success" | "muted";
 
 const TONE_CLASS: Record<Tone, string> = {
-  gold: "bg-ivory-deep text-maroon ring-1 ring-gold-soft",
-  maroon: "bg-maroon text-parchment",
+  gold: "bg-saffron text-ink",
+  maroon: "bg-ink text-white",
   success: "bg-success/10 text-success",
   muted: "bg-ivory-deep text-muted",
 };

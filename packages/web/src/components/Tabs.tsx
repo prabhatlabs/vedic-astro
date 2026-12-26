@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
+
 type TabItem<T extends string> = {
   id: T;
   label: string;
+  icon?: ReactNode;
 };
 
 type TabsProps<T extends string> = {
@@ -19,12 +22,13 @@ export function Tabs<T extends string>({ tabs, value, onChange }: TabsProps<T>) 
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
               active
-                ? "bg-ivory-deep text-maroon ring-1 ring-gold"
-                : "text-muted hover:bg-ivory-deep hover:text-maroon"
+                ? "bg-saffron text-ink"
+                : "text-muted hover:bg-ivory-deep hover:text-ink"
             }`}
           >
+            {tab.icon ? <span className="text-base leading-none">{tab.icon}</span> : null}
             {tab.label}
           </button>
         );

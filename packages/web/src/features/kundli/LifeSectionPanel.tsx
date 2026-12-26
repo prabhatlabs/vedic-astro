@@ -6,12 +6,14 @@ import {
   type HoroscopePeriod,
   type ProductId,
 } from "@vedic-astro/shared";
+import { LuBriefcase, LuHeart, LuHourglass, LuOrbit, LuStore } from "react-icons/lu";
 import { Card } from "../../components/Card.tsx";
 import { DataTable } from "../../components/DataTable.tsx";
+import { IconBadge } from "../../components/IconBadge.tsx";
 import { KeyValueGrid } from "../../components/KeyValueGrid.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { formatDateTime } from "../../lib/format.ts";
-import { GRAHA_LABEL, RASHI_LABEL } from "../../lib/labels.ts";
+import { GRAHA_GLYPH, GRAHA_LABEL, RASHI_LABEL } from "../../lib/labels.ts";
 import {
   formatDashaFocus,
   formatHouseSummary,
@@ -34,26 +36,31 @@ const SECTION_PRODUCT: Record<LifeSectionId, ProductId> = {
   horoscope: "horoscope",
 };
 
-const SECTION_COPY: Record<LifeSectionId, { factsTitle: string; eyebrow: string }> = {
+const SECTION_COPY: Record<LifeSectionId, { factsTitle: string; eyebrow: string; icon: typeof LuBriefcase }> = {
   career: {
     factsTitle: "Career facts",
     eyebrow: "Career",
+    icon: LuBriefcase,
   },
   marriage: {
     factsTitle: "Marriage facts",
     eyebrow: "Marriage",
+    icon: LuHeart,
   },
   business: {
     factsTitle: "Business facts",
     eyebrow: "Business",
+    icon: LuStore,
   },
   future: {
     factsTitle: "Future timing facts",
     eyebrow: "Future",
+    icon: LuHourglass,
   },
   horoscope: {
     factsTitle: "Horoscope facts",
     eyebrow: "Horoscope",
+    icon: LuOrbit,
   },
 };
 
@@ -143,8 +150,11 @@ function FutureFacts({ chart }: { chart: ChartResult }) {
       />
       <ul className="grid gap-3">
         {periods.map((period) => (
-          <li key={period.id} className="rounded-xl border border-line bg-ivory px-4 py-3">
-            <p className="font-medium text-maroon">
+          <li key={period.id} className="rounded-xl border border-line bg-[#fffdf7] px-4 py-3">
+            <p className="flex items-center gap-2 font-medium text-ink">
+              <IconBadge className="h-8 w-8">
+                <span className="font-display text-base leading-none">{GRAHA_GLYPH[period.lord]}</span>
+              </IconBadge>
               {GRAHA_LABEL[period.lord]} mahadasha{period.current ? " · current" : ""}
             </p>
             <p className="mt-1 text-sm text-muted">
@@ -176,7 +186,7 @@ function HoroscopeFacts({ chart, period }: { chart: ChartResult; period: Horosco
           rows={transits}
           rowKey={(row) => row.graha}
           columns={[
-            { key: "graha", header: "Graha", render: (row) => GRAHA_LABEL[row.graha] },
+            { key: "graha", header: "Graha", render: (row) => `${GRAHA_GLYPH[row.graha]} ${GRAHA_LABEL[row.graha]}` },
             { key: "rashi", header: "Transit rashi", render: (row) => RASHI_LABEL[row.rashi] },
             { key: "lagna", header: "House from Lagna", render: (row) => String(row.house_from_lagna) },
             { key: "moon", header: "House from Moon", render: (row) => String(row.house_from_moon) },
@@ -196,6 +206,7 @@ export function LifeSectionPanel({ chart, section }: { chart: ChartResult; secti
   const product = SECTION_PRODUCT[section];
   const insightPeriod = section === "horoscope" ? period : undefined;
   const copy = SECTION_COPY[section];
+  const SectionIcon = copy.icon;
 
   return (
     <div className="grid gap-5">
@@ -203,7 +214,7 @@ export function LifeSectionPanel({ chart, section }: { chart: ChartResult; secti
         <SegmentedControl label="Period" value={period} options={PERIOD_OPTIONS} onChange={setPeriod} />
       ) : null}
 
-      <Card title={copy.factsTitle}>
+      <Card title={copy.factsTitle} icon={<SectionIcon />}>
         {section === "career" ? <CareerFacts chart={chart} /> : null}
         {section === "marriage" ? <MarriageFacts chart={chart} /> : null}
         {section === "business" ? <BusinessFacts chart={chart} /> : null}

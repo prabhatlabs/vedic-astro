@@ -1,4 +1,5 @@
 import type { ChartResult, InsightDocument } from "@vedic-astro/shared";
+import { LuStar } from "react-icons/lu";
 import { Card } from "../../components/Card.tsx";
 import { InsightReading } from "./InsightReading.tsx";
 
@@ -14,14 +15,17 @@ export function ReportPanel({ chart, insight, insightLoading }: ReportPanelProps
 
   return (
     <div className="grid gap-5">
-      <Card title="Calculated Yogas">
+      <Card title="Calculated Yogas" icon={<LuStar />}>
         {presentYogas.length === 0 ? (
           <p className="text-sm text-muted">No implemented yoga is marked present in this chart.</p>
         ) : (
           <ul className="grid gap-3">
             {presentYogas.map((yoga) => (
-              <li key={yoga.rule_id} className="rounded-xl border border-line bg-ivory px-4 py-3">
-                <p className="font-medium text-maroon">{yoga.name}</p>
+              <li key={yoga.rule_id} className="rounded-xl border border-line bg-[#fffdf7] px-4 py-3">
+                <p className="flex items-center gap-2 font-medium text-ink">
+                  <LuStar className="text-saffron-deep" />
+                  {yoga.name}
+                </p>
                 <p className="mt-1 text-sm text-muted">{yoga.source}</p>
               </li>
             ))}

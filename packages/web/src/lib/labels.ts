@@ -20,6 +20,18 @@ export const GRAHA_LABEL: Record<Graha, string> = {
   Ketu: "Ketu",
 };
 
+export const GRAHA_GLYPH: Record<Graha, string> = {
+  Surya: "☉",
+  Chandra: "☽",
+  Mangala: "♂",
+  Budha: "☿",
+  Guru: "♃",
+  Shukra: "♀",
+  Shani: "♄",
+  Rahu: "☊",
+  Ketu: "☋",
+};
+
 export const GRAHA_SHORT: Record<Graha, string> = {
   Surya: "Su",
   Chandra: "Ch",

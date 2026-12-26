@@ -1,7 +1,22 @@
 import { useEffect } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  LuBriefcase,
+  LuCalendar,
+  LuClock,
+  LuHeart,
+  LuHourglass,
+  LuMapPin,
+  LuOrbit,
+  LuPlus,
+  LuScrollText,
+  LuSparkles,
+  LuStore,
+  LuSun,
+} from "react-icons/lu";
 import { Button } from "../../components/Button.tsx";
 import { ErrorBanner } from "../../components/ErrorBanner.tsx";
+import { Ornament } from "../../components/Ornament.tsx";
 import { Spinner } from "../../components/Spinner.tsx";
 import { Tabs } from "../../components/Tabs.tsx";
 import { formatDate, formatLocalDateTime } from "../../lib/format.ts";
@@ -13,15 +28,15 @@ import { ReportPanel } from "./ReportPanel.tsx";
 import { useKundliSession } from "./session.tsx";
 
 const TABS = [
-  { id: "basic", label: "Basic" },
-  { id: "charts", label: "Charts" },
-  { id: "dasha", label: "Dasha" },
-  { id: "career", label: "Career" },
-  { id: "marriage", label: "Marriage" },
-  { id: "business", label: "Business" },
-  { id: "future", label: "Future" },
-  { id: "horoscope", label: "Horoscope" },
-  { id: "report", label: "Free Report" },
+  { id: "basic", label: "Basic", icon: <LuScrollText /> },
+  { id: "charts", label: "Charts", icon: <LuSun /> },
+  { id: "dasha", label: "Dasha", icon: <LuHourglass /> },
+  { id: "career", label: "Career", icon: <LuBriefcase /> },
+  { id: "marriage", label: "Marriage", icon: <LuHeart /> },
+  { id: "business", label: "Business", icon: <LuStore /> },
+  { id: "future", label: "Future", icon: <LuSparkles /> },
+  { id: "horoscope", label: "Horoscope", icon: <LuOrbit /> },
+  { id: "report", label: "Free Report", icon: <LuScrollText /> },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -56,10 +71,22 @@ export function KundliResultPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-col items-center gap-3 text-center">
-        <h1 className="font-display text-4xl text-maroon sm:text-5xl">{form.full_name}&apos;s Kundli</h1>
-        <p className="text-sm text-muted">
-          {formatDate(local.date)} · {local.time} · {form.place_of_birth}
-        </p>
+        <Ornament />
+        <h1 className="font-display text-4xl font-semibold text-ink sm:text-5xl">{form.full_name}&apos;s Kundli</h1>
+        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1">
+            <LuCalendar className="text-saffron-deep" />
+            {formatDate(local.date)}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1">
+            <LuClock className="text-saffron-deep" />
+            {local.time}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1">
+            <LuMapPin className="text-saffron-deep" />
+            {form.place_of_birth}
+          </span>
+        </div>
         <Button
           type="button"
           variant="secondary"
@@ -68,6 +95,7 @@ export function KundliResultPage() {
             navigate("/");
           }}
         >
+          <LuPlus />
           New Kundli
         </Button>
       </div>

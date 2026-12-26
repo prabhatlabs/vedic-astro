@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { IMPLEMENTED_VARGAS, type ChartResult, type Graha, type VargaId } from "@vedic-astro/shared";
+import { LuOrbit, LuSun } from "react-icons/lu";
 import { Card } from "../../components/Card.tsx";
 import { DataTable } from "../../components/DataTable.tsx";
 import { KundliChart } from "../../components/KundliChart.tsx";
@@ -9,6 +10,7 @@ import { formatDegree } from "../../lib/format.ts";
 import type { ChartStyle } from "../../lib/northIndian.ts";
 import {
   DIGNITY_LABEL,
+  GRAHA_GLYPH,
   GRAHA_LABEL,
   RELATION_LABEL,
   RASHI_LABEL,
@@ -68,7 +70,7 @@ export function ChartsPanel({ chart }: ChartsPanelProps) {
       status: "—",
     },
     ...chart.grahas.map((graha) => ({
-      graha: GRAHA_LABEL[graha.graha],
+      graha: `${GRAHA_GLYPH[graha.graha]} ${GRAHA_LABEL[graha.graha]}`,
       rashi: RASHI_LABEL[graha.rashi],
       signLord: GRAHA_LABEL[
         chart.planetary_conditions.find((entry) => entry.graha === graha.graha)?.sign_lord ?? "Surya"
@@ -86,6 +88,7 @@ export function ChartsPanel({ chart }: ChartsPanelProps) {
     <div className="grid gap-5">
       <Card
         title="Birth Charts"
+        icon={<LuSun />}
         action={
           <SegmentedControl<ChartStyle>
             value={style}
@@ -117,7 +120,7 @@ export function ChartsPanel({ chart }: ChartsPanelProps) {
         </div>
       </Card>
 
-      <Card title="Planetary Positions">
+      <Card title="Planetary Positions" icon={<LuOrbit />}>
         <DataTable
           rows={rows}
           rowKey={(row) => row.graha}

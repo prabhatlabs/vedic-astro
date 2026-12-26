@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import type { ChartResult, DashaPeriod } from "@vedic-astro/shared";
+import { LuHourglass } from "react-icons/lu";
 import { Badge } from "../../components/Badge.tsx";
 import { Card } from "../../components/Card.tsx";
+import { IconBadge } from "../../components/IconBadge.tsx";
 import { formatDateTime } from "../../lib/format.ts";
-import { GRAHA_LABEL } from "../../lib/labels.ts";
+import { GRAHA_GLYPH, GRAHA_LABEL } from "../../lib/labels.ts";
 
 type DashaPanelProps = {
   chart: ChartResult;
@@ -25,11 +27,16 @@ function PeriodCard({
       type="button"
       onClick={onSelect}
       className={`rounded-2xl border p-4 text-left transition ${
-        selected || period.current ? "border-gold bg-ivory-deep" : "border-line bg-parchment hover:border-gold-soft"
+        selected || period.current ? "border-saffron bg-ivory-deep" : "border-line bg-white hover:border-gold-soft"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display text-2xl text-maroon">{GRAHA_LABEL[period.lord]}</h3>
+        <div className="flex items-center gap-3">
+          <IconBadge>
+            <span className="font-display text-lg leading-none">{GRAHA_GLYPH[period.lord]}</span>
+          </IconBadge>
+          <h3 className="font-display text-2xl font-semibold text-ink">{GRAHA_LABEL[period.lord]}</h3>
+        </div>
         {period.current ? <Badge>Active</Badge> : null}
       </div>
       <p className="mt-1 text-xs text-muted">
@@ -56,7 +63,7 @@ export function DashaPanel({ chart }: DashaPanelProps) {
 
   return (
     <div className="grid gap-5">
-      <Card title="Vimshottari Dasha">
+      <Card title="Vimshottari Dasha" icon={<LuHourglass />}>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">Moon nakshatra</p>
@@ -80,7 +87,7 @@ export function DashaPanel({ chart }: DashaPanelProps) {
         </div>
       </Card>
 
-      <Card title="Mahadasha">
+      <Card title="Mahadasha" icon={<LuHourglass />}>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {chart.dashas.mahadashas.map((period) => (
             <PeriodCard
@@ -99,7 +106,7 @@ export function DashaPanel({ chart }: DashaPanelProps) {
       </Card>
 
       {selectedMaha?.antardashas ? (
-        <Card title={`${GRAHA_LABEL[selectedMaha.lord]} Antardasha`}>
+        <Card title={`${GRAHA_LABEL[selectedMaha.lord]} Antardasha`} icon={<LuHourglass />}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {selectedMaha.antardashas.map((period) => (
               <PeriodCard
@@ -115,7 +122,7 @@ export function DashaPanel({ chart }: DashaPanelProps) {
       ) : null}
 
       {selectedAntar?.pratyantardashas ? (
-        <Card title={`${GRAHA_LABEL[selectedAntar.lord]} Pratyantardasha`}>
+        <Card title={`${GRAHA_LABEL[selectedAntar.lord]} Pratyantardasha`} icon={<LuHourglass />}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {selectedAntar.pratyantardashas.map((period) => (
               <PeriodCard

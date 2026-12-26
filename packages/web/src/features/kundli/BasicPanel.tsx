@@ -1,4 +1,5 @@
 import type { ChartResult } from "@vedic-astro/shared";
+import { LuCalendar, LuMoon, LuScrollText, LuStar, LuSun, LuUser } from "react-icons/lu";
 import { Card } from "../../components/Card.tsx";
 import { KeyValueGrid } from "../../components/KeyValueGrid.tsx";
 import { buildAvakhada, matchNamaAkshara, namaAksharaLabel } from "../../lib/avakhada.ts";
@@ -20,12 +21,12 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
   return (
     <div className="grid gap-5">
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Birth Details">
+        <Card title="Birth Details" icon={<LuUser />}>
           <KeyValueGrid
             items={[
-              { label: "Name", value: form.full_name },
+              { label: "Name", value: form.full_name, icon: <LuUser /> },
               { label: "Gender", value: titleCase(form.gender) },
-              { label: "Date of birth", value: formatDate(local.date) },
+              { label: "Date of birth", value: formatDate(local.date), icon: <LuCalendar /> },
               { label: "Time of birth", value: local.time },
               { label: "Place of birth", value: form.place_of_birth },
               { label: "Latitude", value: String(chart.birth_input.latitude) },
@@ -34,19 +35,24 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
             ]}
           />
         </Card>
-        <Card title="Panchang">
+        <Card title="Panchang" icon={<LuSun />}>
           <KeyValueGrid
             items={[
               {
                 label: "Tithi",
                 value: `${titleCase(chart.panchanga.tithi.paksha)} ${chart.panchanga.tithi.name}`,
+                icon: <LuMoon />,
               },
               { label: "Vara", value: chart.panchanga.vara.name },
-              { label: "Nakshatra", value: `${chart.panchanga.nakshatra.nakshatra} pada ${chart.panchanga.nakshatra.pada}` },
+              {
+                label: "Nakshatra",
+                value: `${chart.panchanga.nakshatra.nakshatra} pada ${chart.panchanga.nakshatra.pada}`,
+                icon: <LuStar />,
+              },
               { label: "Nakshatra lord", value: GRAHA_LABEL[chart.panchanga.nakshatra.lord] },
               { label: "Yoga", value: chart.panchanga.yoga.name },
               { label: "Karana", value: chart.panchanga.karana.name },
-              { label: "Ascendant", value: RASHI_LABEL[chart.lagna.rashi] },
+              { label: "Ascendant", value: RASHI_LABEL[chart.lagna.rashi], icon: <LuSun /> },
               { label: "Ascendant lord", value: lagnaLord ? GRAHA_LABEL[lagnaLord] : "—" },
               {
                 label: "Sunrise",
@@ -60,7 +66,7 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
           />
         </Card>
       </div>
-      <Card title="Avakhada Details">
+      <Card title="Avakhada Details" icon={<LuScrollText />}>
         <KeyValueGrid
           items={[
             { label: "Varna", value: avakhada.varna },

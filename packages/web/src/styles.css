@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cormorant Garamond", "Palatino Linotype", Palatino, "Times New Roman", serif;
-  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
-  --color-ivory: #fbf6ea;
-  --color-ivory-deep: #f3ead4;
-  --color-parchment: #fffdf8;
-  --color-maroon: #6b2d1a;
-  --color-maroon-deep: #4a1e12;
-  --color-saffron: #d4a017;
-  --color-saffron-deep: #b8860b;
-  --color-gold: #c9a227;
-  --color-gold-soft: #e8d5a3;
-  --color-ink: #3b2a22;
-  --color-muted: #7a6558;
-  --color-line: #e4d3b0;
+  --font-display: "Raleway", "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Raleway", "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --color-ivory: #fffef8;
+  --color-ivory-deep: #fff9dc;
+  --color-parchment: #ffffff;
+  --color-maroon: #1a1208;
+  --color-maroon-deep: #1a1208;
+  --color-saffron: #f1e135;
+  --color-saffron-deep: #c97812;
+  --color-gold: #d9a441;
+  --color-gold-soft: #e8c470;
+  --color-ink: #1a1208;
+  --color-muted: #5a4a2e;
+  --color-line: #1a12081f;
   --color-danger: #9b2c2c;
   --color-success: #2f6b3a;
 }
@@ -27,11 +27,48 @@ body,
 
 body {
   margin: 0;
+  position: relative;
   background:
-    radial-gradient(1200px 420px at 50% -80px, rgb(232 213 163 / 0.55), transparent 70%),
-    var(--color-ivory);
+    radial-gradient(120vw 80vh at 78% 18%, #fff9dc 0%, transparent 60%),
+    linear-gradient(180deg, #fffefa 0%, #fffbef 58%, #fffef8 100%);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.42;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' viewBox='0 0 560 560'%3E%3Cg fill='none' stroke='%23A67C0F' stroke-opacity='0.18' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M78 86a12 12 0 1 0 13 15 9 9 0 1 1-13-15z' fill='%23A67C0F' fill-opacity='0.14'/%3E%3Ccircle cx='438' cy='392' r='8'/%3E%3Cellipse cx='438' cy='392' rx='16' ry='4.5' transform='rotate(-22 438 392)'/%3E%3Cpath d='M292 128l11-8 13 5 10-11'/%3E%3C/g%3E%3Cpath d='M186 246 L187.6 250.2 L192 251.8 L187.6 253.4 L186 257.6 L184.4 253.4 L180 251.8 L184.4 250.2Z' fill='%23A67C0F' fill-opacity='0.16'/%3E%3Cpath d='M468 118 L469.2 121.1 L472.4 122.3 L469.2 123.5 L468 126.6 L466.8 123.5 L463.6 122.3 L466.8 121.1Z' fill='%23A67C0F' fill-opacity='0.16'/%3E%3Ccircle cx='148' cy='430' r='1.15' fill='%23A67C0F' fill-opacity='0.2'/%3E%3Ccircle cx='392' cy='214' r='1.15' fill='%23A67C0F' fill-opacity='0.2'/%3E%3Ccircle cx='86' cy='318' r='1.15' fill='%23A67C0F' fill-opacity='0.2'/%3E%3C/svg%3E");
+  background-size: 560px 560px;
+  animation:
+    pattern-drift 90s linear infinite,
+    pattern-breathe 14s ease-in-out infinite;
+}
+
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  top: 36px;
+  right: -180px;
+  z-index: 0;
+  width: 520px;
+  height: 520px;
+  opacity: 0.28;
+  transform-origin: center center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none'%3E%3Cg stroke='%23e8c470' stroke-opacity='0.7' stroke-width='0.7'%3E%3Ccircle r='90'/%3E%3Ccircle r='70'/%3E%3Ccircle r='50'/%3E%3Ccircle r='30'/%3E%3Cpath d='M90 0h-180M0 90v-180M63.6 63.6L-63.6-63.6M63.6-63.6L-63.6 63.6'/%3E%3Ccircle cx='60' cy='0' r='14'/%3E%3Ccircle cx='42.4' cy='42.4' r='14'/%3E%3Ccircle cx='0' cy='60' r='14'/%3E%3Ccircle cx='-42.4' cy='42.4' r='14'/%3E%3Ccircle cx='-60' cy='0' r='14'/%3E%3Ccircle cx='-42.4' cy='-42.4' r='14'/%3E%3Ccircle cx='0' cy='-60' r='14'/%3E%3Ccircle cx='42.4' cy='-42.4' r='14'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  animation: mandala-spin 120s linear infinite;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
 }
 
 h1,
@@ -39,4 +76,54 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+@keyframes pattern-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 560px 280px;
+  }
+}
+
+@keyframes pattern-breathe {
+  0%,
+  100% {
+    opacity: 0.34;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes mandala-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 768px) {
+  body::before {
+    background-size: 480px 480px;
+  }
+
+  body::after {
+    top: 20px;
+    right: -230px;
+    width: 380px;
+    height: 380px;
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
 }
