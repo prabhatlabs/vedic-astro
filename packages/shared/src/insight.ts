@@ -42,10 +42,31 @@ export type InsightDashaReading = {
   reading: string;
 };
 
+export type InsightYogaTone = "supportive" | "challenging" | "mixed";
+
+export type InsightTldrPoint = {
+  topic: string;
+  body: string;
+};
+
+export type InsightTldr = {
+  headline: string;
+  points: InsightTldrPoint[];
+};
+
+export type InsightSourceKind = "classical" | "calculation" | "modern";
+
+export type InsightSource = {
+  label: string;
+  detail: string;
+  kind: InsightSourceKind;
+};
+
 export type InsightYogaReading = {
   rule_id: string;
   name: string;
   status: string;
+  tone: InsightYogaTone;
   definition: string;
   effect: string;
 };
@@ -64,6 +85,7 @@ export type InsightGemstoneReading = {
   how_to_wear: string;
   mantra: string;
   rationale: string;
+  note: string;
 };
 
 export type InsightSection =
@@ -90,6 +112,8 @@ export type InsightReport = {
   product: ProductId;
   title: string;
   summary: string;
+  tldr: InsightTldr;
+  sources: InsightSource[];
   sections: InsightSection[];
   guidance: string[];
   cautions: string[];

@@ -9,8 +9,12 @@ import {
   type InsightPlanetReading,
   type InsightReport,
   type InsightSection,
+  type InsightSource,
+  type InsightSourceKind,
   type InsightSubsection,
+  type InsightTldr,
   type InsightYogaReading,
+  type InsightYogaTone,
   type ProductId,
 } from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
@@ -135,6 +139,50 @@ function parseDashaItems(value: unknown, field: string): InsightDashaReading[] {
   });
 }
 
+function parseYogaTone(value: unknown, field: string): InsightYogaTone {
+  if (value !== "supportive" && value !== "challenging" && value !== "mixed") {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be supportive, challenging, or mixed`);
+  }
+  return value;
+}
+
+function parseSourceKind(value: unknown, field: string): InsightSourceKind {
+  if (value !== "classical" && value !== "calculation" && value !== "modern") {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be classical, calculation, or modern`);
+  }
+  return value;
+}
+
+function parseTldr(value: unknown): InsightTldr {
+  if (!isRecord(value)) throw new InterpretError("INVALID_INSIGHT", "tldr must be an object");
+  const headline = requireString(value.headline, "tldr.headline");
+  if (!Array.isArray(value.points) || value.points.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", "tldr.points must be a non-empty array");
+  }
+  const points = value.points.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `tldr.points[${index}] must be an object`);
+    return {
+      topic: requireString(item.topic, `tldr.points[${index}].topic`),
+      body: requireString(item.body, `tldr.points[${index}].body`),
+    };
+  });
+  return { headline, points };
+}
+
+function parseSources(value: unknown): InsightSource[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", "sources must be a non-empty array");
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `sources[${index}] must be an object`);
+    return {
+      label: requireString(item.label, `sources[${index}].label`),
+      detail: requireString(item.detail, `sources[${index}].detail`),
+      kind: parseSourceKind(item.kind, `sources[${index}].kind`),
+    };
+  });
+}
+
 function parseYogaItems(value: unknown, field: string): InsightYogaReading[] {
   if (!Array.isArray(value)) throw new InterpretError("INVALID_INSIGHT", `${field} must be an array`);
   return value.map((item, index) => {
@@ -143,6 +191,7 @@ function parseYogaItems(value: unknown, field: string): InsightYogaReading[] {
       rule_id: requireString(item.rule_id, `${field}[${index}].rule_id`),
       name: requireString(item.name, `${field}[${index}].name`),
       status: requireString(item.status, `${field}[${index}].status`),
+      tone: parseYogaTone(item.tone, `${field}[${index}].tone`),
       definition: requireString(item.definition, `${field}[${index}].definition`),
       effect: requireString(item.effect, `${field}[${index}].effect`),
     };
@@ -177,6 +226,7 @@ function parseGemstoneItems(value: unknown, field: string): InsightGemstoneReadi
       how_to_wear: requireString(item.how_to_wear, `${field}[${index}].how_to_wear`),
       mantra: requireString(item.mantra, `${field}[${index}].mantra`),
       rationale: requireString(item.rationale, `${field}[${index}].rationale`),
+      note: requireString(item.note, `${field}[${index}].note`),
     };
   });
 }
@@ -234,6 +284,8 @@ export function validateInsightReport(value: unknown, product: ProductId): Insig
     product,
     title: requireString(value.title, "title"),
     summary: requireString(value.summary, "summary"),
+    tldr: parseTldr(value.tldr),
+    sources: parseSources(value.sources),
     sections: value.sections.map((section, index) => parseSection(section, index)),
     guidance: requireNonEmptyStringArray(value.guidance, "guidance"),
     cautions: requireNonEmptyStringArray(value.cautions, "cautions"),

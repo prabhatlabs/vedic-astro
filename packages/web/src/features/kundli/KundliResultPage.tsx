@@ -28,30 +28,27 @@ import { ChartsPanel } from "./ChartsPanel.tsx";
 import { DashaPanel } from "./DashaPanel.tsx";
 import { LifeSectionPanel, type LifeSectionId } from "./LifeSectionPanel.tsx";
 import { ReportPanel } from "./ReportPanel.tsx";
+import { SummaryPanel } from "./SummaryPanel.tsx";
+import { isLifeTabId, moreDetailsTarget, resolveKundliTab, type KundliTabId } from "./navigation.ts";
 import { useKundliSession } from "./session.tsx";
 
 const TABS = [
-  { id: "basic", label: "Basic", icon: <LuScrollText /> },
+  { id: "summary", label: "Summary", icon: <LuSparkles /> },
+  { id: "basic", label: "Birth basics", icon: <LuScrollText /> },
   { id: "charts", label: "Charts", icon: <LuSun /> },
-  { id: "dasha", label: "Dasha", icon: <LuHourglass /> },
+  { id: "dasha", label: "Life phases", icon: <LuHourglass /> },
   { id: "career", label: "Career", icon: <LuBriefcase /> },
   { id: "marriage", label: "Marriage", icon: <LuHeart /> },
   { id: "business", label: "Business", icon: <LuStore /> },
   { id: "future", label: "Future", icon: <LuSparkles /> },
   { id: "horoscope", label: "Horoscope", icon: <LuOrbit /> },
-  { id: "report", label: "Free Report", icon: <LuScrollText /> },
+  { id: "report", label: "More Details", icon: <LuScrollText /> },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
-
-const LIFE_SECTIONS = new Set<TabId>(["career", "marriage", "business", "future", "horoscope"]);
-
-function isTabId(value: string | null): value is TabId {
-  return TABS.some((tab) => tab.id === value);
-}
+type TabId = KundliTabId;
 
 function isLifeSection(tab: TabId): tab is LifeSectionId {
-  return LIFE_SECTIONS.has(tab);
+  return isLifeTabId(tab);
 }
 
 export function KundliResultPage() {
@@ -59,7 +56,10 @@ export function KundliResultPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tabParam = params.get("tab");
-  const tab: TabId = isTabId(tabParam) ? tabParam : "basic";
+  const tab: TabId = resolveKundliTab(tabParam);
+  const goToTab = (next: TabId) => {
+    setParams({ tab: next });
+  };
 
   useEffect(() => {
     if (chart) void loadInsights();
@@ -86,17 +86,25 @@ export function KundliResultPage() {
             <span className="truncate">{form.place_of_birth}</span>
           </Chip>
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            reset();
-            navigate("/");
-          }}
-        >
-          <LuPlus />
-          New Kundli
-        </Button>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              reset();
+              navigate("/");
+            }}
+          >
+            <LuPlus />
+            New Kundli
+          </Button>
+          {tab !== "report" ? (
+            <Button type="button" variant="secondary" onClick={() => goToTab(moreDetailsTarget())}>
+              <LuScrollText />
+              More details
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <Tabs
@@ -125,6 +133,9 @@ export function KundliResultPage() {
         </div>
       ) : null}
 
+      {tab === "summary" ? (
+        <SummaryPanel timeZone={chart.birth_input.timezone} onNavigate={goToTab} />
+      ) : null}
       {tab === "basic" ? <BasicPanel form={form} chart={chart} /> : null}
       {tab === "charts" ? <ChartsPanel chart={chart} /> : null}
       {tab === "dasha" ? <DashaPanel chart={chart} /> : null}

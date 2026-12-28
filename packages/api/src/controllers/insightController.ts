@@ -1,6 +1,11 @@
 import { calculateChart } from "@vedic-astro/engine/worker";
 import {
+  CONTENT_VERSION,
+  INSIGHT_SCHEMA_VERSION,
+  INTERPRET_PACKAGE_VERSION,
   LruCache,
+  PAYLOAD_VERSION,
+  PROMPT_VERSION,
   generateInsightReport,
   generateKundliInsightBundle,
   stableStringify,
@@ -23,7 +28,14 @@ function cacheKeyForRequest(request: InsightRequest): string {
         },
       }
     : request;
-  return stableStringify(normalized);
+  return stableStringify({
+    schema_version: INSIGHT_SCHEMA_VERSION,
+    interpret_version: INTERPRET_PACKAGE_VERSION,
+    payload_version: PAYLOAD_VERSION,
+    prompt_version: PROMPT_VERSION,
+    content_version: CONTENT_VERSION,
+    request: normalized,
+  });
 }
 
 function markCacheHit(response: CachedInsightResponse): CachedInsightResponse {

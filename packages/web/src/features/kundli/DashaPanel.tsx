@@ -63,9 +63,9 @@ export function DashaPanel({ chart }: DashaPanelProps) {
 
   return (
     <div className="grid gap-5">
-      <Card title="Vimshottari Dasha" icon={<LuHourglass />}>
+      <Card title="Life phases" icon={<LuHourglass />}>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat label="Moon nakshatra">
+          <Stat label="Birth star">
             {chart.dashas.moon_nakshatra} · {GRAHA_LABEL[chart.dashas.moon_nakshatra_lord]}
           </Stat>
           <Stat label="Balance at birth">
@@ -78,7 +78,7 @@ export function DashaPanel({ chart }: DashaPanelProps) {
         </div>
       </Card>
 
-      <Card title="Mahadasha" icon={<LuHourglass />}>
+      <Card title="Main life phases" icon={<LuHourglass />}>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {chart.dashas.mahadashas.map((period) => (
             <PeriodCard
@@ -97,7 +97,7 @@ export function DashaPanel({ chart }: DashaPanelProps) {
       </Card>
 
       {selectedMaha?.antardashas ? (
-        <Card title={`${GRAHA_LABEL[selectedMaha.lord]} Antardasha`} icon={<LuHourglass />}>
+        <Card title={`${GRAHA_LABEL[selectedMaha.lord]} sub-phases`} icon={<LuHourglass />}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {selectedMaha.antardashas.map((period) => (
               <PeriodCard
@@ -113,7 +113,7 @@ export function DashaPanel({ chart }: DashaPanelProps) {
       ) : null}
 
       {selectedAntar?.pratyantardashas ? (
-        <Card title={`${GRAHA_LABEL[selectedAntar.lord]} Pratyantardasha`} icon={<LuHourglass />}>
+        <Card title={`${GRAHA_LABEL[selectedAntar.lord]} inner phases`} icon={<LuHourglass />}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {selectedAntar.pratyantardashas.map((period) => (
               <PeriodCard

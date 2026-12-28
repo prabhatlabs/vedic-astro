@@ -31,6 +31,59 @@ function formatGemRole(role: string): string {
   return role.charAt(0).toUpperCase() + role.slice(1);
 }
 
+const PLANET_ENGLISH: Record<string, string> = {
+  Surya: "Sun",
+  Chandra: "Moon",
+  Mangala: "Mars",
+  Budha: "Mercury",
+  Guru: "Jupiter",
+  Shukra: "Venus",
+  Shani: "Saturn",
+  Rahu: "Rahu",
+  Ketu: "Ketu",
+};
+
+const SIGN_ENGLISH: Record<string, string> = {
+  Mesha: "Aries",
+  Vrishabha: "Taurus",
+  Mithuna: "Gemini",
+  Karka: "Cancer",
+  Simha: "Leo",
+  Kanya: "Virgo",
+  Tula: "Libra",
+  Vrishchika: "Scorpio",
+  Dhanu: "Sagittarius",
+  Makara: "Capricorn",
+  Kumbha: "Aquarius",
+  Meena: "Pisces",
+};
+
+function englishPlanet(value: string): string {
+  return PLANET_ENGLISH[value] ?? value;
+}
+
+function englishSign(value: string): string {
+  return SIGN_ENGLISH[value] ?? value;
+}
+
+function confidenceLabel(confidence: string): string {
+  if (confidence === "low") return "Less certain";
+  if (confidence === "high") return "Clearer reading";
+  return "Balanced reading";
+}
+
+function yogaToneLabel(tone: string): string {
+  if (tone === "supportive") return "Supportive pattern";
+  if (tone === "challenging") return "Challenging pattern";
+  return "Mixed pattern";
+}
+
+const SOURCE_KIND_LABEL: Record<string, string> = {
+  classical: "Classical tradition",
+  calculation: "Calculation",
+  modern: "Plain-language summary",
+};
+
 function sectionIcon(section: InsightSection): ReactNode {
   switch (section.kind) {
     case "overview":
@@ -81,7 +134,7 @@ function SectionContent({ section, timeZone }: { section: InsightSection; timeZo
       return (
         <div className="grid gap-4">
           <Text variant="caption">
-            {formatInsightText(section.rashi, timeZone)} rising · ruled by {formatInsightText(section.lord, timeZone)}
+            {englishSign(section.rashi)} rising · ruled by {englishPlanet(section.lord)}
           </Text>
           <div className="grid gap-3 sm:grid-cols-2">
             {section.subsections.map((item) => (
@@ -100,14 +153,14 @@ function SectionContent({ section, timeZone }: { section: InsightSection; timeZo
             >
               <div className="flex items-start justify-between gap-3">
                 <Heading as="h4" size="sub" className="text-xl">
-                  {formatInsightText(item.graha, timeZone)}
+                  {englishPlanet(item.graha)}
                 </Heading>
-                <Badge tone="secondary">{item.confidence}</Badge>
+                <Badge tone="secondary">{confidenceLabel(item.confidence)}</Badge>
               </div>
               <Text variant="caption" className="mt-1">
-                {formatInsightText(item.rashi, timeZone)}
-                {item.house !== null ? ` · house ${item.house}` : ""} · {formatInsightText(item.nakshatra, timeZone)} pada {item.pada}
-                {item.retrograde ? " · retrograde" : ""}
+                {englishSign(item.rashi)}
+                {item.house !== null ? ` · life area ${item.house}` : ""} · birth star {formatInsightText(item.nakshatra, timeZone)} part {item.pada}
+                {item.retrograde ? " · appears backward" : ""}
                 {item.dignity.length > 0 ? ` · ${item.dignity.map((label) => formatInsightText(label, timeZone)).join(", ")}` : ""}
               </Text>
               <Text variant="body" className="mt-2">
@@ -127,7 +180,7 @@ function SectionContent({ section, timeZone }: { section: InsightSection; timeZo
             >
               <div className="flex items-start justify-between gap-3">
                 <Heading as="h4" size="sub" className="text-xl">
-                  {formatInsightText(item.lord, timeZone)} Mahadasha
+                  {englishPlanet(item.lord)} life phase
                 </Heading>
                 {item.current ? <Badge tone="accent">Current</Badge> : null}
               </div>
@@ -155,9 +208,14 @@ function SectionContent({ section, timeZone }: { section: InsightSection; timeZo
                 <Heading as="h4" size="sub" className="text-xl">
                   {formatInsightText(item.name, timeZone)}
                 </Heading>
-                <Badge tone={item.status === "present" ? "success" : "secondary"}>
-                  {formatInsightText(item.status, timeZone)}
-                </Badge>
+                <div className="flex flex-col items-end gap-1">
+                  <Badge tone={item.status === "present" ? "success" : "secondary"}>
+                    {item.status === "present" ? "Present" : formatInsightText(item.status, timeZone)}
+                  </Badge>
+                  <Badge tone={item.tone === "supportive" ? "success" : item.tone === "challenging" ? "accent" : "secondary"}>
+                    {yogaToneLabel(item.tone)}
+                  </Badge>
+                </div>
               </div>
               <Text variant="caption" className="mt-2 block">
                 {formatInsightText(item.definition, timeZone)}
@@ -208,6 +266,12 @@ function SectionContent({ section, timeZone }: { section: InsightSection; timeZo
               <Text variant="body" className="mt-3">
                 {formatInsightText(item.rationale, timeZone)}
               </Text>
+              {item.note ? (
+                <Text variant="small" className="mt-3">
+                  <span className="font-medium text-primary-text">Note:</span>{" "}
+                  {formatInsightText(item.note, timeZone)}
+                </Text>
+              ) : null}
               <Text variant="small" className="mt-3">
                 <span className="font-medium text-primary-text">Wear:</span>{" "}
                 {formatInsightText(item.how_to_wear, timeZone)}
@@ -277,6 +341,24 @@ export function InsightReading({ insight, insightLoading, timeZone, eyebrow }: I
           <SectionContent section={section} timeZone={timeZone} />
         </Card>
       ))}
+
+      <Card title="Sources and how this was made" icon={<LuScrollText />}>
+        <div className="grid gap-3">
+          {insight.sources.map((source) => (
+            <article key={source.label} className="rounded-xl border border-secondary-border/80 bg-surface-alt-bg/70 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Heading as="h4" size="sub" className="text-xl">
+                  {formatInsightText(source.label, timeZone)}
+                </Heading>
+                <Badge tone="accent">{SOURCE_KIND_LABEL[source.kind] ?? formatInsightText(source.kind, timeZone)}</Badge>
+              </div>
+              <Text variant="body" className="mt-2">
+                {formatInsightText(source.detail, timeZone)}
+              </Text>
+            </article>
+          ))}
+        </div>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Guidance" icon={<LuScrollText />}>

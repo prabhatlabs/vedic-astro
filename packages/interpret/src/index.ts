@@ -7,6 +7,10 @@ export { loadInsightPrompt, buildUserMessage, SHARED_PARASHARI_PROMPT } from "./
 export { completeInsightJson, resolveModelConfig } from "./freeai.ts";
 export type { ChatMessage, FreeAIConfig, FreeAIResult } from "./freeai.ts";
 export { validateInsightReport, parseInsightJson, insightLooksLikeChartDump } from "./insight.ts";
+export { lintInsightReport, collectProseStrings, collectNumbers, assertNoFactDrift } from "./qa.ts";
+export type { ReportQaIssue } from "./qa.ts";
+export { polishInsightReport, answerChartQuestion, reviewReportWithAi, buildPolishMessages } from "./ai.ts";
+export type { AiDeps, AiFetchImpl, ChartAnswer, PolishLength, PolishOptions, PolishStyle, PolishedInsight, AiReview } from "./ai.ts";
 export { buildStructuredReport } from "./compose.ts";
 export { LruCache, stableStringify } from "./cache.ts";
 export { generateInsightReport, clearReportCache, reportCacheSize } from "./generate.ts";
@@ -21,6 +25,7 @@ export {
   DEFAULT_FALLBACK_MODEL,
   DEFAULT_PRIMARY_MODEL,
   INSIGHT_SCHEMA_VERSION,
+  INTERPRET_PACKAGE_VERSION,
   PAYLOAD_VERSION,
   PROMPT_ID,
   PROMPT_VERSION,

@@ -59,7 +59,7 @@ export function ChartsPanel({ chart }: ChartsPanelProps) {
 
   const rows: PlanetRow[] = [
     {
-      graha: "Lagna",
+      graha: "Rising sign",
       rashi: RASHI_LABEL[chart.lagna.rashi],
       signLord: GRAHA_LABEL[chart.house_analysis.houses.find((house) => house.house === 1)?.rashi_lord ?? "Budha"],
       nakshatra: chart.lagna.nakshatra,
@@ -120,19 +120,19 @@ export function ChartsPanel({ chart }: ChartsPanelProps) {
         </div>
       </Card>
 
-      <Card title="Planetary Positions" icon={<LuOrbit />}>
+      <Card title="Planet positions in detail" icon={<LuOrbit />}>
         <DataTable
           rows={rows}
           rowKey={(row) => row.graha}
           columns={[
-            { key: "graha", header: "Graha", render: (row) => row.graha },
-            { key: "rashi", header: "Rashi", render: (row) => row.rashi },
+            { key: "graha", header: "Planet", render: (row) => row.graha },
+            { key: "rashi", header: "Sign", render: (row) => row.rashi },
             { key: "signLord", header: "Sign lord", render: (row) => row.signLord },
-            { key: "nakshatra", header: "Nakshatra", render: (row) => row.nakshatra },
-            { key: "nakshLord", header: "Naksh lord", render: (row) => row.nakshLord },
+            { key: "nakshatra", header: "Birth star", render: (row) => row.nakshatra },
+            { key: "nakshLord", header: "Star lord", render: (row) => row.nakshLord },
             { key: "degree", header: "Degree", render: (row) => row.degree },
-            { key: "retro", header: "Retro", render: (row) => row.retro },
-            { key: "house", header: "House", render: (row) => row.house },
+            { key: "retro", header: "Backward", render: (row) => row.retro },
+            { key: "house", header: "Life area", render: (row) => row.house },
             { key: "status", header: "Status", render: (row) => row.status },
           ]}
         />

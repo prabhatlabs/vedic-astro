@@ -59,8 +59,13 @@ function fakeDocument(cacheHit = false): InsightDocument {
   return {
     schema_version: INSIGHT_SCHEMA_VERSION,
     product: "career",
-    title: "Career Reading",
+    title: "Career in simple words",
     summary: "Career reading summary.",
+    tldr: {
+      headline: "Work rewards patience.",
+      points: [{ topic: "Your nature", body: "Steady effort is favoured." }],
+    },
+    sources: [{ label: "Classical tradition", detail: "Traditional themes.", kind: "classical" }],
     sections: [
       { id: "overview", kind: "overview", title: "Overview", paragraphs: ["Overview paragraph."] },
     ],
@@ -71,11 +76,11 @@ function fakeDocument(cacheHit = false): InsightDocument {
       product: "career",
       calculation_id: "calc-1",
       generated_at: "2026-12-25T00:00:00.000Z",
-      interpret_version: "0.3.0",
-      payload_version: "2.1.0",
+      interpret_version: "0.4.0",
+      payload_version: "2.2.0",
       prompt_id: "parashari-insight",
-      prompt_version: "3.0.0",
-      content_version: "1.0.0",
+      prompt_version: "4.0.0",
+      content_version: "2.0.0",
       generation_mode: "deterministic",
       requested_models: [],
       served_model: null,
@@ -165,6 +170,21 @@ describe("web insight cache", () => {
     const bundle = markInsightCacheHit(fakeBundle());
     expect(bundle.kundli.meta.cache_hit).toBe(true);
     expect(bundle.horoscope.yearly.meta.cache_hit).toBe(true);
+  });
+
+  test("rejects cached envelopes from older insight schema versions", () => {
+    const storage = new MemoryStorage();
+    const now = 1_800_000_000_000;
+    writeCachedInsight(REQUEST, fakeDocument(), storage, now);
+    const key = insightCacheKey(REQUEST);
+    const raw = storage.getItem(key);
+    expect(raw).not.toBeNull();
+    const envelope = JSON.parse(raw!) as Record<string, unknown>;
+    envelope.schema_version = "2.0.0";
+    storage.setItem(key, JSON.stringify(envelope));
+    expect(readCachedInsight<InsightDocument>(REQUEST, storage, now + 1000)).toBeNull();
+    expect(storage.length).toBe(0);
+    expect(INSIGHT_SCHEMA_VERSION).toBe("3.0.0");
   });
 
   test("ignores unavailable storage and clears cached entries", () => {

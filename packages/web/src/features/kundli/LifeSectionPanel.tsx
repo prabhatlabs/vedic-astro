@@ -6,8 +6,11 @@ import {
   type HoroscopePeriod,
   type ProductId,
 } from "@vedic-astro/shared";
-import { LuBriefcase, LuHeart, LuHourglass, LuOrbit, LuStore } from "react-icons/lu";
+import { LuBriefcase, LuChevronDown, LuChevronUp, LuHeart, LuHourglass, LuOrbit, LuStore } from "react-icons/lu";
+import { Button } from "../../components/Button.tsx";
 import { Card } from "../../components/Card.tsx";
+import { Heading } from "../../components/Heading.tsx";
+import { Text } from "../../components/Text.tsx";
 import { DataTable } from "../../components/DataTable.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { IconBadge } from "../../components/IconBadge.tsx";
@@ -16,6 +19,7 @@ import { List } from "../../components/List.tsx";
 import { ListCard } from "../../components/ListCard.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { formatDateTime } from "../../lib/format.ts";
+import { formatInsightText } from "../../lib/insightFormat.ts";
 import { GRAHA_GLYPH, GRAHA_LABEL, RASHI_LABEL } from "../../lib/labels.ts";
 import {
   formatDashaFocus,
@@ -205,16 +209,53 @@ function HoroscopeFacts({ chart, period }: { chart: ChartResult; period: Horosco
 export function LifeSectionPanel({ chart, section }: { chart: ChartResult; section: LifeSectionId }) {
   const { getInsight, insightLoading } = useKundliSession();
   const [period, setPeriod] = useState<HoroscopePeriod>("daily");
+  const [showDetails, setShowDetails] = useState(false);
   const product = SECTION_PRODUCT[section];
   const insightPeriod = section === "horoscope" ? period : undefined;
   const copy = SECTION_COPY[section];
   const SectionIcon = copy.icon;
+
+  const insight = getInsight(product, insightPeriod);
+  const timeZone = chart.birth_input.timezone;
 
   return (
     <div className="grid gap-5">
       {section === "horoscope" ? (
         <SegmentedControl label="Period" value={period} options={PERIOD_OPTIONS} onChange={setPeriod} />
       ) : null}
+
+      <Card title={`${copy.eyebrow} in simple words`} icon={<SectionIcon />}>
+        {insight ? (
+          <div className="grid gap-4">
+            <Heading as="h3" size="sub">
+              {formatInsightText(insight.tldr.headline, timeZone)}
+            </Heading>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {insight.tldr.points.map((item) => (
+                <article
+                  key={item.topic}
+                  className="rounded-xl border border-secondary-border/80 bg-surface-alt-bg/70 px-4 py-3"
+                >
+                  <Heading as="h4" size="sub" className="text-xl">
+                    {formatInsightText(item.topic, timeZone)}
+                  </Heading>
+                  <Text variant="body" className="mt-2">
+                    {formatInsightText(item.body, timeZone)}
+                  </Text>
+                </article>
+              ))}
+            </div>
+            <div>
+              <Button type="button" variant="secondary" onClick={() => setShowDetails((value) => !value)}>
+                {showDetails ? <LuChevronUp /> : <LuChevronDown />}
+                {showDetails ? "Show less" : "More details"}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Text variant="body">{insightLoading ? "Preparing this summary..." : "This summary is being prepared."}</Text>
+        )}
+      </Card>
 
       <Card title={copy.factsTitle} icon={<SectionIcon />}>
         {section === "career" ? <CareerFacts chart={chart} /> : null}
@@ -224,12 +265,14 @@ export function LifeSectionPanel({ chart, section }: { chart: ChartResult; secti
         {section === "horoscope" ? <HoroscopeFacts chart={chart} period={period} /> : null}
       </Card>
 
-      <InsightReading
-        insight={getInsight(product, insightPeriod)}
-        insightLoading={insightLoading}
-        timeZone={chart.birth_input.timezone}
-        eyebrow={copy.eyebrow}
-      />
+      {showDetails ? (
+        <InsightReading
+          insight={insight}
+          insightLoading={insightLoading}
+          timeZone={timeZone}
+          eyebrow={`${copy.eyebrow} — more details`}
+        />
+      ) : null}
     </div>
   );
 }

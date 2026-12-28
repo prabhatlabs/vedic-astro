@@ -10,6 +10,7 @@ import { generateInsightReport } from "./generate.ts";
 import { assertChartResult } from "./payload.ts";
 import { productNeedsChart, resolveProduct, type HoroscopePeriod, type ProductId } from "./products.ts";
 import { loadInsightPrompt } from "./prompt.ts";
+import { lintInsightReport } from "./qa.ts";
 import { defaultReportFileName, renderInsightDocument } from "./report.ts";
 
 type CliArgs = {
@@ -30,13 +31,14 @@ type CliArgs = {
   out?: string;
   stdout: boolean;
   dryRun: boolean;
+  qa: boolean;
   help: boolean;
 };
 
-const BOOLEAN_FLAGS = new Set(["--stdout", "--dry-run", "--help", "-h"]);
+const BOOLEAN_FLAGS = new Set(["--stdout", "--dry-run", "--qa", "--help", "-h"]);
 
 function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = { stdout: false, dryRun: false, help: false };
+  const args: CliArgs = { stdout: false, dryRun: false, qa: false, help: false };
 
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
@@ -45,6 +47,7 @@ function parseArgs(argv: string[]): CliArgs {
     if (BOOLEAN_FLAGS.has(key)) {
       if (key === "--stdout") args.stdout = true;
       if (key === "--dry-run") args.dryRun = true;
+      if (key === "--qa") args.qa = true;
       if (key === "--help" || key === "-h") args.help = true;
       continue;
     }
@@ -131,6 +134,7 @@ Options:
   --out PATH         Write to a .json file or directory
   --stdout           Print the insight JSON
   --dry-run          Build the fact payload only
+  --qa               Lint the generated report prose (Phase 0 QA; fails on issues)
 `);
 }
 
@@ -238,6 +242,14 @@ async function main(): Promise<void> {
   }
 
   const generated = await generateInsightReport(request);
+  if (args.qa) {
+    const issues = lintInsightReport(generated.report);
+    if (issues.length > 0) {
+      for (const issue of issues) process.stderr.write(`QA ${issue.field}: ${issue.message}\n`);
+      throw new InterpretError("QA_FAILED", `Report QA failed with ${issues.length} issue(s)`);
+    }
+    process.stderr.write("QA passed\n");
+  }
   const generatedAt = generated.meta.generated_at;
   const document = renderInsightDocument(generated.report, generated.meta);
   const outputPath = resolveOutputPath(args.out, defaultReportFileName(payload, generatedAt));

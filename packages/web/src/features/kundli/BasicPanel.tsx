@@ -35,7 +35,7 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
             ]}
           />
         </Card>
-        <Card title="Panchang" icon={<LuSun />}>
+        <Card title="Birth day and rising sign" icon={<LuSun />}>
           <KeyValueGrid
             items={[
               {
@@ -49,11 +49,11 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
                 value: `${chart.panchanga.nakshatra.nakshatra} pada ${chart.panchanga.nakshatra.pada}`,
                 icon: <LuStar />,
               },
-              { label: "Nakshatra lord", value: GRAHA_LABEL[chart.panchanga.nakshatra.lord] },
-              { label: "Yoga", value: chart.panchanga.yoga.name },
-              { label: "Karana", value: chart.panchanga.karana.name },
-              { label: "Ascendant", value: RASHI_LABEL[chart.lagna.rashi], icon: <LuSun /> },
-              { label: "Ascendant lord", value: lagnaLord ? GRAHA_LABEL[lagnaLord] : "—" },
+              { label: "Birth-star lord", value: GRAHA_LABEL[chart.panchanga.nakshatra.lord] },
+              { label: "Day pattern (yoga)", value: chart.panchanga.yoga.name },
+              { label: "Half-day period (karana)", value: chart.panchanga.karana.name },
+              { label: "Rising sign", value: RASHI_LABEL[chart.lagna.rashi], icon: <LuSun /> },
+              { label: "Rising-sign lord", value: lagnaLord ? GRAHA_LABEL[lagnaLord] : "—" },
               {
                 label: "Sunrise",
                 value: formatTime(chart.daily_panchanga.sunrise_utc, chart.birth_input.timezone),
@@ -66,7 +66,7 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
           />
         </Card>
       </div>
-      <Card title="Avakhada Details" icon={<LuScrollText />}>
+      <Card title="Name and birth-star details" icon={<LuScrollText />}>
         <KeyValueGrid
           columns={3}
           items={[

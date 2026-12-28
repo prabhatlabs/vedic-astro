@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { initWasmEphemeris } from "@vedic-astro/engine/worker";
-import { clearReportCache } from "@vedic-astro/interpret";
+import { CONTENT_VERSION, PROMPT_VERSION, clearReportCache } from "@vedic-astro/interpret";
 import { INSIGHT_SCHEMA_VERSION } from "@vedic-astro/shared";
 import { createApi } from "../src/app.ts";
 
@@ -26,6 +26,8 @@ type InsightDocumentBody = {
   product: string;
   title: string;
   summary: string;
+  tldr: { headline: string; points: Array<{ topic: string; body: string }> };
+  sources: Array<{ label: string; detail: string; kind: string }>;
   sections: Array<{ id: string; kind: string; title: string }>;
   guidance: string[];
   cautions: string[];
@@ -113,7 +115,12 @@ describe("insight API", () => {
     const insight = (await response.json()) as InsightDocumentBody;
     expect(insight.schema_version).toBe(INSIGHT_SCHEMA_VERSION);
     expect(insight.product).toBe("kundli");
-    expect(insight.title).toBe("Kundli Reading");
+    expect(insight.title).toBe("Kundli in simple words");
+    expect(insight.tldr.headline.length).toBeGreaterThan(10);
+    expect(insight.tldr.points.length).toBeGreaterThanOrEqual(5);
+    expect(insight.sources.map((source) => source.kind)).toEqual(
+      expect.arrayContaining(["classical", "calculation", "modern"]),
+    );
     expect(insight.summary.length).toBeGreaterThan(40);
     expect(insight.sections.map((section) => section.id)).toEqual(
       expect.arrayContaining([
@@ -135,8 +142,8 @@ describe("insight API", () => {
     expect(insight.meta.freeai_id).toBeNull();
     expect(insight.meta.requested_models).toEqual([]);
     expect(insight.meta.prompt_id).toBe("parashari-insight");
-    expect(insight.meta.prompt_version).toBe("3.0.0");
-    expect(insight.meta.content_version).toBe("1.0.0");
+    expect(insight.meta.prompt_version).toBe(PROMPT_VERSION);
+    expect(insight.meta.content_version).toBe(CONTENT_VERSION);
     expect(insight.meta.cache_hit).toBe(false);
 
     const body = JSON.stringify({ ...insight, meta: undefined });
@@ -185,11 +192,12 @@ describe("insight API", () => {
     expect(careerResponse.status).toBe(200);
     const career = (await careerResponse.json()) as InsightDocumentBody;
     expect(career.product).toBe("career");
-    expect(career.title).toBe("Career Reading");
+    expect(career.title).toBe("Career in simple words");
     expect(career.sections.some((section) => section.kind === "planets")).toBe(true);
     expect(career.sections.some((section) => section.kind === "dashas")).toBe(true);
-    expect(JSON.stringify(career)).toContain("D10 Dashamsa");
-    expect(JSON.stringify(career)).toContain("10th house");
+    expect(JSON.stringify(career)).toContain("Supporting work chart");
+    expect(career.summary).not.toContain("10th house");
+    expect(career.tldr.points.length).toBeGreaterThan(0);
 
     const horoscopeResponse = await app.request("/v1/insights", {
       method: "POST",
@@ -199,7 +207,7 @@ describe("insight API", () => {
     expect(horoscopeResponse.status).toBe(200);
     const horoscope = (await horoscopeResponse.json()) as InsightDocumentBody;
     expect(horoscope.product).toBe("horoscope");
-    expect(horoscope.title).toBe("Weekly Horoscope");
+    expect(horoscope.title).toBe("Weekly horoscope in simple words");
     expect(horoscope.sections.some((section) => section.id === "transits")).toBe(true);
     expect(horoscope.sections.some((section) => section.id === "transit_positions")).toBe(true);
   });
@@ -229,7 +237,7 @@ describe("insight API", () => {
       horoscope: Record<string, InsightDocumentBody>;
     };
     expect(bundle.kundli.product).toBe("kundli");
-    expect(bundle.kundli.title).toBe("Prabhat Mishra's Kundli Reading");
+    expect(bundle.kundli.title).toBe("Prabhat Mishra's Kundli in simple words");
     expect(bundle.kundli.meta.cache_hit).toBe(false);
     expect(bundle.career.product).toBe("career");
     expect(bundle.love.product).toBe("love");
@@ -252,6 +260,8 @@ describe("insight API", () => {
     ]) {
       if (!document) continue;
       expect(document.schema_version).toBe(INSIGHT_SCHEMA_VERSION);
+      expect(document.tldr.points.length).toBeGreaterThan(0);
+      expect(document.sources.length).toBeGreaterThan(0);
       expect(document.meta.generation_mode).toBe("deterministic");
     }
 
@@ -291,7 +301,7 @@ describe("insight API", () => {
 
     expect(response.status).toBe(200);
     const insight = (await response.json()) as InsightDocumentBody;
-    expect(insight.title).toBe("Prabhat Mishra's Kundli Reading");
+    expect(insight.title).toBe("Prabhat Mishra's Kundli in simple words");
     expect(JSON.stringify(insight)).toContain("Prabhat Mishra");
   });
 
@@ -326,5 +336,117 @@ describe("insight API", () => {
     expect(await response.json()).toEqual({
       error: { code: "INVALID_LATITUDE", message: "latitude must be between -90 and 90" },
     });
+  });
+});
+
+
+describe("optional AI endpoints", () => {
+  function fakeAiFetch(payload: unknown) {
+    return async () =>
+      new Response(
+        JSON.stringify({
+          id: "chatcmpl-test",
+          model: "test-model",
+          choices: [{ message: { content: typeof payload === "string" ? payload : JSON.stringify(payload) } }],
+          usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+  }
+
+  function fakePolishFetch() {
+    return async (_input: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> };
+      const user = body.messages[1]?.content ?? "";
+      const report = JSON.parse(user.slice(user.indexOf("\n\n") + 2)) as Record<string, unknown>;
+      report.summary = "A gentle simple summary from AI.";
+      return new Response(
+        JSON.stringify({
+          id: "chatcmpl-test",
+          model: "test-model",
+          choices: [{ message: { content: JSON.stringify(report) } }],
+          usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+  }
+
+  test("POST /v1/insights/polish rewrites with the model and labels meta", async () => {
+    const app = createApi(() => initWasmEphemeris(), { fetchImpl: fakePolishFetch() });
+    const docResponse = await app.request("/v1/insights", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(CHART_BODY),
+    });
+    const document = await docResponse.json();
+    const response = await app.request(
+      "/v1/insights/polish",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ document, options: { style: "simple", focus: "career" } }),
+      },
+      { FREEAI_API_KEY: "test-key" },
+    );
+    expect(response.status).toBe(200);
+    const polished = (await response.json()) as InsightDocumentBody & { meta: { generation_mode: string; served_model: string | null } };
+    expect(polished.summary).toBe("A gentle simple summary from AI.");
+    expect(polished.meta.generation_mode).toBe("llm");
+    expect(polished.meta.served_model).toBe("test-model");
+  });
+
+  test("POST /v1/insights/polish without an API key returns 503", async () => {
+    const app = createApi(() => initWasmEphemeris());
+    const docResponse = await app.request("/v1/insights", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(CHART_BODY),
+    });
+    const document = await docResponse.json();
+    const response = await app.request("/v1/insights/polish", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ document, options: {} }),
+    });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: { code: "MISSING_API_KEY", message: "FREEAI_API_KEY is required" },
+    });
+  });
+
+  test("POST /v1/insights/ask answers from calculated readings only", async () => {
+    const app = createApi(() => initWasmEphemeris(), {
+      fetchImpl: fakeAiFetch({
+        answer: "Work is read from your public-life area, the supporting work chart, and your current life phase.",
+        citations: ["Work and career", "Invented Section"],
+        grounded: true,
+      }),
+    });
+    const response = await app.request(
+      "/v1/insights/ask",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...CHART_BODY, question: "How is my career?" }),
+      },
+      { FREEAI_API_KEY: "test-key" },
+    );
+    expect(response.status).toBe(200);
+    const answer = (await response.json()) as { answer: string; citations: string[]; grounded: boolean; model: string };
+    expect(answer.answer).toContain("public-life area");
+    expect(answer.citations).toEqual(["Work and career"]);
+    expect(answer.grounded).toBe(true);
+    expect(answer.model).toBe("test-model");
+  });
+
+  test("POST /v1/insights/ask rejects an empty question", async () => {
+    const app = createApi(() => initWasmEphemeris());
+    const response = await app.request("/v1/insights/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...CHART_BODY, question: "  " }),
+    });
+    expect(response.status).toBe(400);
   });
 });

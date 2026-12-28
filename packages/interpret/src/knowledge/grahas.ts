@@ -5,6 +5,7 @@ export type GemstoneInfo = {
   english: string;
   how_to_wear: string;
   mantra: string;
+  note: string;
 };
 
 export type GrahaProfile = {
@@ -38,6 +39,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Manik",
       how_to_wear: "Set in gold or copper and worn on the ring finger on a Sunday morning after cleansing.",
       mantra: "Om hram hrim hraum sah suryaya namah",
+      note: "Ruby is the widely listed stone for the Sun; wearing customs such as metal and finger vary between traditions.",
     },
   },
   Chandra: {
@@ -56,6 +58,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Moti",
       how_to_wear: "Set in silver and worn on the little finger on a Monday evening.",
       mantra: "Om shram shrim shraum sah chandraya namah",
+      note: "Pearl is the widely listed stone for the Moon; some traditions also suggest moonstone as a gentler substitute.",
     },
   },
   Mangala: {
@@ -74,6 +77,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Moonga",
       how_to_wear: "Set in gold or copper and worn on the ring finger on a Tuesday morning.",
       mantra: "Om kram krim kraum sah bhaumaya namah",
+      note: "Red Coral is the widely listed stone for Mars; traditions differ on metal, finger, and timing.",
     },
   },
   Budha: {
@@ -92,6 +96,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Panna",
       how_to_wear: "Set in gold or silver and worn on the little finger on a Wednesday morning.",
       mantra: "Om bram brim braum sah budhaya namah",
+      note: "Emerald is the widely listed stone for Mercury.",
     },
   },
   Guru: {
@@ -110,6 +115,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Pukhraj",
       how_to_wear: "Set in gold and worn on the index finger on a Thursday morning.",
       mantra: "Om gram grim graum sah gurave namah",
+      note: "Yellow Sapphire is the widely listed stone for Jupiter.",
     },
   },
   Shukra: {
@@ -128,6 +134,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Heera",
       how_to_wear: "Set in silver or platinum and worn on the middle or ring finger on a Friday morning.",
       mantra: "Om dram drim draum sah shukraya namah",
+      note: "Diamond is the widely listed stone for Venus; traditions vary on metal and finger.",
     },
   },
   Shani: {
@@ -146,6 +153,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Neelam",
       how_to_wear: "Set in gold or iron and worn on the middle finger on a Saturday evening, traditionally after a trial period.",
       mantra: "Om pram prim praum sah shanaishcharaya namah",
+      note: "Blue Sapphire is widely listed for Saturn, but many traditions treat it cautiously and suggest a trial period or a gentler substitute first; customs vary.",
     },
   },
   Rahu: {
@@ -164,6 +172,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Gomed",
       how_to_wear: "Set in silver and worn on the middle finger on a Saturday evening.",
       mantra: "Om bhram bhrum bhraum sah rahave namah",
+      note: "Hessonite (Gomed) is the commonly listed stone for Rahu, though some sources suggest lapis lazuli instead; traditions vary.",
     },
   },
   Ketu: {
@@ -182,6 +191,7 @@ export const GRAHA_PROFILES: Record<Graha, GrahaProfile> = {
       english: "Lehsunia",
       how_to_wear: "Set in silver and worn on the ring finger on a Tuesday.",
       mantra: "Om sram srim sraum sah ketave namah",
+      note: "Cat's Eye (Lehsunia, vaidurya) is the commonly listed stone for Ketu, though sources differ and some list emerald instead; traditions vary.",
     },
   },
 };

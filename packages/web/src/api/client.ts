@@ -8,6 +8,17 @@ import type {
 } from "@vedic-astro/shared";
 import { apiUrl } from "../backend.ts";
 import { markInsightCacheHit, readCachedInsight, writeCachedInsight } from "./insightCache.ts";
+import {
+  buildAskRequest,
+  buildPolishRequest,
+  type AskRequestBody,
+  type ChartAnswer,
+  type PolishOptions,
+  type PolishRequestBody,
+} from "./aiRequests.ts";
+
+export { buildAskRequest, buildPolishRequest } from "./aiRequests.ts";
+export type { AskRequestBody, ChartAnswer, PolishLength, PolishOptions, PolishRequestBody, PolishStyle } from "./aiRequests.ts";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 
@@ -31,7 +42,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
   return typeof body.code === "string" && typeof body.message === "string";
 }
 
-async function postJson<T>(path: string, body: CalculationRequest | InsightRequest): Promise<T> {
+async function postJson<T>(path: string, body: CalculationRequest | InsightRequest | PolishRequestBody | AskRequestBody): Promise<T> {
   let response: Response;
   try {
     response = await fetch(apiUrl(path, API_BASE), {
@@ -80,4 +91,12 @@ export async function fetchInsightBundle(request: InsightRequest): Promise<Insig
   const response = await postJson<InsightBundle>("/v1/insights", bundleRequest);
   writeCachedInsight(bundleRequest, response);
   return response;
+}
+
+export function fetchAiPolish(document: InsightDocument, options: PolishOptions = {}): Promise<InsightDocument> {
+  return postJson<InsightDocument>("/v1/insights/polish", buildPolishRequest(document, options));
+}
+
+export function fetchAiAnswer(request: InsightRequest, question: string): Promise<ChartAnswer> {
+  return postJson<ChartAnswer>("/v1/insights/ask", buildAskRequest(request, question));
 }

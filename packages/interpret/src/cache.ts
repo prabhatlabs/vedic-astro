@@ -1,5 +1,12 @@
 import type { ChartResult } from "@vedic-astro/shared";
 import type { ProductRequest } from "./facts.ts";
+import {
+  CONTENT_VERSION,
+  INSIGHT_SCHEMA_VERSION,
+  INTERPRET_PACKAGE_VERSION,
+  PAYLOAD_VERSION,
+  PROMPT_VERSION,
+} from "./versions.ts";
 
 export class LruCache<T> {
   private readonly entries = new Map<string, T>();
@@ -82,6 +89,11 @@ function chartFingerprint(chart: ChartResult): unknown {
 
 export function reportCacheKey(request: ProductRequest): string {
   const key = {
+    schema_version: INSIGHT_SCHEMA_VERSION,
+    interpret_version: INTERPRET_PACKAGE_VERSION,
+    payload_version: PAYLOAD_VERSION,
+    prompt_version: PROMPT_VERSION,
+    content_version: CONTENT_VERSION,
     product: request.product,
     name: request.name?.trim() ?? null,
     gender: request.gender ?? null,

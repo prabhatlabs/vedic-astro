@@ -91,9 +91,14 @@ export type {
   InsightReport,
   InsightRequest,
   InsightSection,
+  InsightSource,
+  InsightSourceKind,
   InsightSubsection,
+  InsightTldr,
+  InsightTldrPoint,
   InsightUsage,
   InsightYogaReading,
+  InsightYogaTone,
   ProductId,
 } from "./insight.ts";
 

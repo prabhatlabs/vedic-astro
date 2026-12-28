@@ -68,11 +68,40 @@ describe("interpret CLI", () => {
     );
     expect(reportFile).toBeString();
     const report = await Bun.file(join(dir, reportFile!)).json();
-    expect(report.schema_version).toBe("2.0.0");
+    expect(report.schema_version).toBe("3.0.0");
+    expect(report.tldr.points.length).toBeGreaterThan(0);
+    expect(report.sources.length).toBeGreaterThan(0);
     expect(report.product).toBe("kundli");
     expect(report.meta.generation_mode).toBe("deterministic");
     expect(report.meta.served_model).toBeNull();
     expect(report.sections.map((section: { id: string }) => section.id)).toContain("ascendant");
     expect(report.sections.map((section: { id: string }) => section.id)).toContain("gemstones");
   });
+
+  test("--qa passes a clean generated report", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "vedic-interpret-qa-"));
+    const chartPath = join(dir, "chart.json");
+    await Bun.write(chartPath, `${JSON.stringify(sampleChart(), null, 2)}\n`);
+
+    const proc = Bun.spawn(
+      [
+        "bun",
+        join(import.meta.dir, "../src/cli.ts"),
+        "--product",
+        "kundli",
+        "--chart",
+        chartPath,
+        "--out",
+        dir,
+        "--qa",
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+
+    const exitCode = await proc.exited;
+    const stderr = await new Response(proc.stderr).text();
+    expect(exitCode).toBe(0);
+    expect(stderr).toContain("QA passed");
+  });
+
 });

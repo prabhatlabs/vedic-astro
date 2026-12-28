@@ -230,128 +230,161 @@ export function lordOfHouse(analysis: ChartAnalysis, house: number): ClassicalGr
   return houseInfo(analysis, house).lord;
 }
 
+export function planetEnglish(graha: Graha): string {
+  return grahaProfile(graha).english;
+}
+
+export function signEnglish(rashi: Rashi): string {
+  return rashiProfile(rashi).english;
+}
+
+// Plain life-area wording for each of the twelve areas of life. The numbers
+// stay in the detailed data views; prose uses these everyday labels instead.
+const HOUSE_AREA_PLAIN: Record<number, string> = {
+  1: "self, direction, and how you come across",
+  2: "money, family, and everyday speech",
+  3: "courage, siblings, skills, and communication",
+  4: "home, inner peace, and foundations",
+  5: "creativity, learning, children, and romance",
+  6: "daily work, service, and keeping up with routines",
+  7: "marriage, partnership, and contracts",
+  8: "shared money, big changes, and hidden matters",
+  9: "fortune, teachers, ethics, and long journeys",
+  10: "career, public standing, and responsibility",
+  11: "income, gains, friends, and long-term wishes",
+  12: "rest, letting go, foreign places, and inner life",
+};
+
+export function houseAreaLabel(house: number): string {
+  return HOUSE_AREA_PLAIN[house] ?? houseProfile(house).focus;
+}
+
 export function grahaPlacementPhrase(analysis: ChartAnalysis, graha: ClassicalGraha): string {
   const info = grahaInHouse(analysis, graha);
-  return `${graha} in the ${ordinal(info.house)} house in ${info.rashi} (${rashiProfile(info.rashi).english})`;
+  return `${planetEnglish(info.graha)} in ${signEnglish(info.rashi)}, shaping ${houseAreaLabel(info.house)}`;
+}
+
+function areaSentence(analysis: ChartAnalysis, house: number, topic: string): string {
+  const info = houseInfo(analysis, house);
+  const lord = grahaInHouse(analysis, info.lord);
+  return `${topic} is traditionally read through ${planetEnglish(info.lord)} in ${signEnglish(lord.rashi)}, which links it with ${houseAreaLabel(lord.house)}.`;
 }
 
 export function buildLagnaSubsections(analysis: ChartAnalysis): InsightSubsection[] {
   const profile = rashiProfile(analysis.lagnaRashi);
   const lagnaLord = grahaInHouse(analysis, analysis.lagnaLord);
-  const tenth = houseInfo(analysis, 10);
-  const tenthLord = grahaInHouse(analysis, tenth.lord);
-  const seventh = houseInfo(analysis, 7);
-  const seventhLord = grahaInHouse(analysis, seventh.lord);
-  const lordHouse = houseProfile(lagnaLord.house);
-
-  const dusthanaNote =
-    [6, 8, 12].includes(lagnaLord.house)
-      ? " Because the Lagna lord occupies a dusthana house, traditional readings emphasise rest, routine, and not carrying every burden alone."
-      : "";
 
   return [
     {
       title: "Personality",
-      body: `${profile.personality} With ${analysis.lagnaLord} as the Lagna lord placed in the ${ordinal(lagnaLord.house)} house in ${lagnaLord.rashi}, the sense of self is closely tied to ${lordHouse.focus}.`,
+      body: `${profile.personality} Your rising-sign ruler, ${planetEnglish(analysis.lagnaLord)} in ${signEnglish(lagnaLord.rashi)}, ties your sense of self to ${houseAreaLabel(lagnaLord.house)}.`,
     },
     {
-      title: "Physical",
-      body: `${profile.physical} The rising sign of ${profile.rashi} (${profile.english}) is ruled by ${profile.lord}, which colours the bearing with ${joinList(profile.keywords)}.`,
+      title: "Appearance and energy",
+      body: `${profile.physical} In everyday terms, a ${profile.english} rising is described as ${profile.expression}.`,
     },
     {
-      title: "Health",
-      body: `${profile.health}${dusthanaNote} Traditional health indications are supportive themes for wellbeing, not a medical diagnosis.`,
+      title: "Wellbeing",
+      body: `${profile.health} Traditional wellbeing themes are general lifestyle pointers only, not a medical diagnosis.`,
     },
     {
-      title: "Career",
-      body: `${profile.career} The 10th house is ${tenth.rashi} (${rashiProfile(tenth.rashi).english}), ruled by ${tenth.lord}, who sits in the ${ordinal(tenthLord.house)} house in ${tenthLord.rashi}; professional life is therefore coloured by ${houseProfile(tenthLord.house).focus}.`,
+      title: "Work",
+      body: `${profile.career} ${areaSentence(analysis, 10, "Work and public life")}`,
     },
     {
-      title: "Relationship",
-      body: `${profile.relationship} The 7th house is ${seventh.rashi} (${rashiProfile(seventh.rashi).english}), ruled by ${seventh.lord}, placed in the ${ordinal(seventhLord.house)} house in ${seventhLord.rashi}, linking partnership with ${houseProfile(seventhLord.house).focus}.`,
+      title: "Love and partnership",
+      body: `${profile.relationship} ${areaSentence(analysis, 7, "Partnership")}`,
     },
   ];
 }
 
 export function buildNakshatraSubsections(analysis: ChartAnalysis): InsightSubsection[] {
   const moon = grahaInHouse(analysis, "Chandra");
-  const lagna = analysis.lagnaNakshatra;
   const moonNak = nakshatraProfile(moon.nakshatra);
-  const lagnaNak = nakshatraProfile(lagna);
+  const lagnaNak = nakshatraProfile(analysis.lagnaNakshatra);
   return [
     {
-      title: `Chandra Nakshatra — ${moon.nakshatra}`,
-      body: `Chandra occupies ${moon.nakshatra} in pada ${moon.pada}, ruled by ${moonNak.lord}, with deity ${moonNak.deity} and symbol ${moonNak.symbol}. The mind is traditionally described as ${moonNak.traits}.`,
+      title: "Your birth star",
+      body: `The Moon sits in the ${moon.nakshatra} birth star, described as ${moonNak.traits}. This is the star traditionally used for the Moon's timing and for name-syllable guidance.`,
     },
     {
-      title: `Lagna Nakshatra — ${lagna}`,
-      body: `The rising degree falls in ${lagna} pada ${analysis.lagnaPada}, ruled by ${lagnaNak.lord}, with deity ${lagnaNak.deity} and symbol ${lagnaNak.symbol}. It adds these traits to the outward temperament: ${lagnaNak.traits}.`,
+      title: "Star at your rising moment",
+      body: `The rising sign began in the ${analysis.lagnaNakshatra} star, described as ${lagnaNak.traits}. It adds a second flavour to how you present yourself.`,
     },
   ];
 }
 
 function planetConfidence(info: ReadingGraha): InsightConfidence {
-  const debilitated = info.dignity.includes("neecha");
+  const weakened = info.dignity.includes("neecha");
   const weak = info.strengthRatio !== null && info.strengthRatio < 0.8;
-  if (info.combust && debilitated) return "low";
-  if (weak && (debilitated || info.combust)) return "low";
-  if (!debilitated && !info.combust && info.role !== "malefic") return "high";
+  if (info.combust && weakened) return "low";
+  if (weak && (weakened || info.combust)) return "low";
+  if (!weakened && !info.combust && info.role !== "malefic") return "high";
   return "moderate";
 }
 
+function dignityPhrase(info: ReadingGraha): string[] {
+  const phrases: string[] = [];
+  if (info.dignity.includes("uchcha")) phrases.push("in its strongest sign, which supports clear expression");
+  if (info.dignity.includes("neecha")) phrases.push("in a sign where it is generally considered weakened, so its gifts may need conscious cultivation");
+  if (info.dignity.includes("moolatrikona")) phrases.push("in a favoured sign that gives it a steady tone");
+  else if (info.dignity.includes("swakshetra")) phrases.push("in its own sign, adding stability and ease");
+  if (info.combust) phrases.push("very close to the Sun, which can make it harder to express outwardly");
+  if (info.retrograde) phrases.push("appearing to move backwards, which traditionally turns its energy inward and makes its lessons more reflective");
+  return phrases;
+}
+
+function rolePhrase(info: ReadingGraha, areas: string): string {
+  switch (info.role) {
+    case "yogakaraka":
+      return `For your rising sign it looks after ${areas}, and tradition treats it as a key planet for the overall promise of the chart.`;
+    case "benefic":
+      return `For your rising sign it looks after ${areas}, and its role is generally supportive.`;
+    case "malefic":
+      return `For your rising sign it looks after ${areas}, a role tradition treats as more demanding, so its lessons ask for conscious handling.`;
+    default:
+      return `For your rising sign it looks after ${areas}, and its effect depends greatly on the company it keeps.`;
+  }
+}
+
 export function buildPlanetReadingText(analysis: ChartAnalysis, info: ReadingGraha): string {
+  void analysis;
   const g = grahaProfile(info.graha);
   const r = rashiProfile(info.rashi);
-  const h = houseProfile(info.house);
   const parts: string[] = [];
 
   parts.push(
-    `${g.sanskrit} (${g.english}) occupies the ${ordinal(info.house)} house in ${r.rashi} (${r.english}), at ${info.degreeInRashi.toFixed(2)}°${info.retrograde ? " retrograde" : ""}.`,
+    `${g.english} sits in ${r.english}, shaping ${houseAreaLabel(info.house)}. Traditionally it is linked with ${g.karaka}.`,
   );
   parts.push(
-    `${g.sanskrit} is the karaka of ${g.karaka}. In the ${ordinal(info.house)} house its energy is directed toward ${h.focus}, and its traditional gifts include ${g.gifts.join("; ")}.`,
+    `In ${r.english} its expression is ${r.expression}, while ${g.english} itself ${g.expression}. Its traditional gifts include ${joinList(g.gifts)}.`,
   );
-  parts.push(`Shaped by the ${r.element} sign of ${r.rashi}, its expression is ${r.expression}, while ${g.sanskrit} itself ${g.expression}.`);
 
-  const modifiers: string[] = [];
-  if (info.dignity.includes("uchcha")) modifiers.push("exalted in this rashi, strengthening its constructive expression");
-  if (info.dignity.includes("neecha")) modifiers.push("debilitated here, so its gifts need conscious cultivation and its lessons are felt directly");
-  if (info.dignity.includes("moolatrikona")) modifiers.push("in its moolatrikona sign, giving it a stable and authoritative tone");
-  else if (info.dignity.includes("swakshetra")) modifiers.push("in its own sign, adding stability and ease");
-  if (info.combust) modifiers.push("combust with Surya, which can reduce outward expression while intensifying its inward pull");
-  if (info.retrograde) modifiers.push("retrograde, which traditionally turns its energy inward and makes its lessons more reflective");
+  const modifiers = dignityPhrase(info);
   if (modifiers.length > 0) {
     parts.push(`It is ${joinList(modifiers)}.`);
   }
 
-  if (info.lordships.length > 0) {
-    const houses = joinList(info.lordships.map((house) => ordinal(house)));
-    const houseWord = info.lordships.length > 1 ? "houses" : "house";
-    if (info.role === "yogakaraka") {
-      parts.push(`For this Lagna it rules the ${houses} ${houseWord} and acts as a yogakaraka, making its placement especially important for the chart's overall promise.`);
-    } else if (info.role === "benefic") {
-      parts.push(`For this Lagna it rules the ${houses} ${houseWord} and functions as a benefic, so its placement is read as generally supportive.`);
-    } else if (info.role === "malefic") {
-      parts.push(`For this Lagna it rules the ${houses} ${houseWord} and carries a challenging functional role, so its lessons ask for conscious handling.`);
-    } else {
-      parts.push(`For this Lagna it rules the ${houses} ${houseWord} and works as a neutral influence whose result depends on its associations.`);
-    }
-  } else {
-    parts.push(`As a shadow graha it has no rashi ownership; its effect is read through its house, sign, and dispositor ${info.signLord}.`);
+  if (info.lordships.length > 0 && info.graha !== "Rahu" && info.graha !== "Ketu") {
+    const areas = joinList([...new Set(info.lordships.map((house) => houseAreaLabel(house)))]);
+    parts.push(rolePhrase(info, areas));
+  } else if (info.graha === "Rahu" || info.graha === "Ketu") {
+    parts.push(
+      `${g.english} has no sign of its own in this tradition; its effect is read through where it sits and the planet ruling that sign, ${planetEnglish(info.signLord)}.`,
+    );
   }
 
   if (info.strengthRatio !== null) {
     if (info.strengthRatio >= 1.1) {
-      parts.push("Its calculated Shadbala is above the required threshold, giving it measurable strength to express these themes.");
+      parts.push("Its calculated strength is above the usual benchmark, giving it plenty of capacity to express these themes.");
     } else if (info.strengthRatio >= 0.85) {
-      parts.push("Its calculated Shadbala is close to the required threshold, so its results depend strongly on supporting factors.");
+      parts.push("Its calculated strength is close to the usual benchmark, so its results depend strongly on supporting factors.");
     } else {
-      parts.push("Its calculated Shadbala is below the required threshold, so its themes may need patience and conscious support.");
+      parts.push("Its calculated strength is below the usual benchmark, so its themes may need patience and conscious support.");
     }
   }
 
-  parts.push(`Traditional cautions include ${g.challenges.join("; ")}, especially in matters of ${joinList(h.significations.slice(0, 3))}.`);
-
+  parts.push(`Traditional watch-outs include ${joinList(g.challenges)}, especially around ${houseAreaLabel(info.house)}.`);
   return parts.join(" ");
 }
 
@@ -380,6 +413,10 @@ export function formatDashaRange(period: Pick<DashaPeriod, "start" | "end">): st
   return `${formatDateHuman(period.start)} to ${formatDateHuman(period.end)}`;
 }
 
+export function lifePhaseName(lord: Graha): string {
+  return `${planetEnglish(lord)} life phase`;
+}
+
 export function buildDashaReading(
   analysis: ChartAnalysis,
   mahadasha: DashaPeriod,
@@ -388,30 +425,30 @@ export function buildDashaReading(
 ): InsightDashaReading {
   const lord = grahaProfile(mahadasha.lord);
   const natal = grahaInHouse(analysis, mahadasha.lord);
-  const natalRashi = rashiProfile(natal.rashi);
-  const natalHouse = houseProfile(natal.house);
   const current = mahadasha.current;
   const parts: string[] = [];
 
   parts.push(
-    `The ${lord.sanskrit} Mahadasha runs from ${formatDateHuman(mahadasha.start)} to ${formatDateHuman(mahadasha.end)}${current ? " and is the current period" : ""}.`,
+    current
+      ? `You are currently in a ${lifePhaseName(mahadasha.lord)}.`
+      : `The ${lifePhaseName(mahadasha.lord)} is one of the longer chapters of your life timeline.`,
   );
   parts.push(
-    `${lord.sanskrit} is the karaka of ${lord.karaka}; its natal placement in the ${ordinal(natal.house)} house in ${natalRashi.rashi} (${natalRashi.english}) brings ${natalHouse.focus} into focus during this period.`,
+    `${lord.english} is traditionally linked with ${lord.karaka}. In your birth chart it sits in ${signEnglish(natal.rashi)}, shaping ${houseAreaLabel(natal.house)}, so this phase brings those themes forward.`,
   );
-  parts.push(`Tradition associates this dasha with ${lord.gifts.join("; ")}, while asking for care around ${lord.challenges.join("; ")}.`);
+  parts.push(`Tradition associates this phase with ${joinList(lord.gifts)}, while asking for care around ${joinList(lord.challenges)}.`);
 
   if (current && currentAntardasha) {
     const adLord = grahaProfile(currentAntardasha.lord);
     const adNatal = grahaInHouse(analysis, currentAntardasha.lord);
     parts.push(
-      `Within it, the current ${adLord.sanskrit} Antardasha (${formatDashaRange(currentAntardasha)}) highlights ${adLord.gifts.join("; ")} through the ${ordinal(adNatal.house)} house themes of ${houseProfile(adNatal.house).focus}.`,
+      `Within it, your current sub-phase is ruled by ${adLord.english} in ${signEnglish(adNatal.rashi)}, highlighting ${joinList(adLord.gifts)} through ${houseAreaLabel(adNatal.house)}.`,
     );
   }
   if (current && currentPratyantardasha) {
     const pdLord = grahaProfile(currentPratyantardasha.lord);
     parts.push(
-      `The current ${pdLord.sanskrit} Pratyantardasha (${formatDashaRange(currentPratyantardasha)}) adds a shorter-term emphasis on ${joinList(pdLord.keywords.slice(0, 3))}.`,
+      `A shorter inner phase within that is ruled by ${pdLord.english}, adding emphasis on ${joinList(pdLord.keywords.slice(0, 3))}.`,
     );
   }
 
@@ -448,12 +485,12 @@ export function buildDashaReadings(
 
 export function currentDashaSentence(analysis: ChartAnalysis): string {
   const md = analysis.currentMahadasha;
-  if (!md) return "No current Vimshottari Mahadasha could be determined from the calculated timeline.";
+  if (!md) return "Your current life phase could not be determined from the calculated timeline.";
   const ad = analysis.currentAntardasha;
   const pd = analysis.currentPratyantardasha;
-  const parts = [`The current period is ${md.lord} Mahadasha`];
-  if (ad) parts.push(`${ad.lord} Antardasha`);
-  if (pd) parts.push(`${pd.lord} Pratyantardasha`);
+  const parts = [`You are currently in a ${lifePhaseName(md.lord)}`];
+  if (ad) parts.push(`with a ${planetEnglish(ad.lord)} sub-phase`);
+  if (pd) parts.push(`and a shorter ${planetEnglish(pd.lord)} inner phase`);
   return `${parts.join(", ")}.`;
 }
 

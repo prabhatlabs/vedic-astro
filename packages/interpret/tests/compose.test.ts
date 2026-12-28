@@ -29,7 +29,7 @@ describe("deterministic structured reports", () => {
 
     expect(report.schema_version).toBe(INSIGHT_SCHEMA_VERSION);
     expect(report.product).toBe("kundli");
-    expect(report.title).toBe("Prabhat Mishra's Kundli Reading");
+    expect(report.title).toBe("Prabhat Mishra's Kundli in simple words");
     expect(report.sections.map((section) => section.id)).toEqual([
       "overview",
       "ascendant",
@@ -47,11 +47,17 @@ describe("deterministic structured reports", () => {
     expect(ascendant?.kind === "ascendant" ? ascendant.lord : null).toBe("Budha");
     expect(ascendant?.kind === "ascendant" ? ascendant.subsections.map((item) => item.title) : []).toEqual([
       "Personality",
-      "Physical",
-      "Health",
-      "Career",
-      "Relationship",
+      "Appearance and energy",
+      "Wellbeing",
+      "Work",
+      "Love and partnership",
     ]);
+    expect(report.tldr.headline.length).toBeGreaterThan(10);
+    expect(report.tldr.points.length).toBeGreaterThanOrEqual(5);
+    expect(report.tldr.points.every((item) => item.topic.trim() && item.body.trim())).toBe(true);
+    expect(report.sources.map((source) => source.kind)).toEqual(
+      expect.arrayContaining(["classical", "calculation", "modern"]),
+    );
 
     const planets = findSection(report, "planets");
     expect(planets?.kind === "planets" ? planets.items : []).toHaveLength(9);
@@ -65,7 +71,7 @@ describe("deterministic structured reports", () => {
     expect(dashas?.kind === "dashas" ? dashas.items.some((item) => item.current) : false).toBe(true);
     const current = dashas?.kind === "dashas" ? dashas.items.find((item) => item.current) : null;
     expect(current?.lord).toBe("Shukra");
-    expect(current?.reading).toContain("Shani Antardasha");
+    expect(current?.reading).toContain("sub-phase is ruled by Saturn");
 
     const gemstones = findSection(report, "gemstones");
     const gems = gemstones?.kind === "gemstones" ? gemstones.items : [];
@@ -73,6 +79,9 @@ describe("deterministic structured reports", () => {
     expect(gems[0]?.gemstone).toBe("Emerald (Panna)");
     expect(gems[1]?.gemstone).toBe("Blue Sapphire (Neelam)");
     expect(gems[2]?.gemstone).toBe("Diamond (Heera)");
+    expect(gems.every((item) => item.note.trim().length > 0)).toBe(true);
+    expect(gems[1]?.note).toContain("Blue Sapphire");
+    expect(gems[1]?.note.toLowerCase()).toContain("trial");
 
     const doshas = findSection(report, "doshas");
     expect(doshas?.kind === "doshas" ? doshas.items.map((item) => item.key) : []).toEqual([
@@ -84,8 +93,8 @@ describe("deterministic structured reports", () => {
     expect(meta.generation_mode).toBe("deterministic");
     expect(meta.served_model).toBeNull();
     expect(meta.requested_models).toEqual([]);
-    expect(meta.prompt_version).toBe("3.0.0");
-    expect(meta.content_version).toBe("1.0.0");
+    expect(meta.prompt_version).toBe("4.0.0");
+    expect(meta.content_version).toBe("2.0.0");
     expect(meta.cache_hit).toBe(false);
 
     const blob = JSON.stringify(report);
@@ -188,22 +197,22 @@ describe("deterministic structured reports", () => {
   test("product reports stay scoped to their topic", async () => {
     const chart = sampleChart();
     const career = await generateInsightReport({ product: "career", chart });
-    expect(JSON.stringify(career.report)).toContain("D10 Dashamsa");
-    expect(JSON.stringify(career.report)).toContain("10th house");
+    expect(JSON.stringify(career.report)).toContain("Supporting work chart");
+    expect(career.report.summary).not.toContain("10th house");
     expect(career.report.sections.some((section) => section.kind === "gemstones")).toBe(false);
 
     const love = await generateInsightReport({ product: "love", chart });
-    expect(JSON.stringify(love.report)).toContain("D9 Navamsa");
+    expect(JSON.stringify(love.report)).toContain("Supporting inner chart");
     expect(love.report.sections.some((section) => section.id === "doshas")).toBe(true);
 
     const dasha = await generateInsightReport({ product: "dasha_phal", chart });
     const dashaSection = findSection(dasha.report, "dashas");
     expect(dashaSection?.kind === "dashas" ? dashaSection.items.length : 0).toBeGreaterThan(0);
-    expect(JSON.stringify(dasha.report)).toContain("Pratyantardasha");
+    expect(JSON.stringify(dasha.report)).toContain("shorter inner phase");
 
     const gemstones = await generateInsightReport({ product: "gemstones", chart });
     expect(gemstones.report.sections.some((section) => section.kind === "gemstones")).toBe(true);
-    expect(JSON.stringify(gemstones.report)).toContain("How These Stones Are Chosen");
+    expect(JSON.stringify(gemstones.report)).toContain("How these stones are chosen");
 
     const baby = await generateInsightReport({ product: "baby_name", chart, name: "Prabhat Mishra" });
     const facts = findSection(baby.report, "nama_akshara");
@@ -216,7 +225,7 @@ describe("deterministic structured reports", () => {
       chart,
       partner: sampleChart(),
     });
-    expect(matching.report.title).toBe("Marriage Compatibility Reading");
+    expect(matching.report.title).toBe("Marriage compatibility in simple words");
     expect(matching.report.summary).toContain("out of 36");
 
     const rahukaal = await generateInsightReport({
