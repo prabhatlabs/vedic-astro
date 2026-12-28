@@ -1,42 +1,41 @@
-import { InterpretError } from "./errors.ts";
-import { buildProductPayload, serializeProductPayload, type ProductRequest } from "./facts.ts";
-import { insightLooksLikeChartDump, parseInsightJson, type InsightReport } from "./insight.ts";
-import { completeInsightJson, type FreeAIConfig } from "./freeai.ts";
-import { buildUserMessage, loadInsightPrompt } from "./prompt.ts";
+import { buildProductPayload, type ProductRequest } from "./facts.ts";
+import { buildStructuredReport } from "./compose.ts";
+import { LruCache, reportCacheKey } from "./cache.ts";
 import { buildReportMeta, type ReportMeta } from "./report.ts";
+import type { InsightReport } from "@vedic-astro/shared";
 
 export type GeneratedInsight = {
   report: InsightReport;
   meta: ReportMeta;
 };
 
-export async function generateInsightReport(
-  request: ProductRequest,
-  config: FreeAIConfig,
-): Promise<GeneratedInsight> {
+const reportCache = new LruCache<GeneratedInsight>(128);
+
+export function clearReportCache(): void {
+  reportCache.clear();
+}
+
+export function reportCacheSize(): number {
+  return reportCache.size;
+}
+
+export async function generateInsightReport(request: ProductRequest): Promise<GeneratedInsight> {
+  const key = reportCacheKey(request);
+  const cached = reportCache.get(key);
+  if (cached) {
+    return {
+      report: structuredClone(cached.report),
+      meta: { ...structuredClone(cached.meta), cache_hit: true },
+    };
+  }
+
   const payload = buildProductPayload(request);
-  const payloadJson = serializeProductPayload(payload);
-  const prompt = await loadInsightPrompt(request.product);
-  const messages = [
-    { role: "system" as const, content: prompt.text },
-    { role: "user" as const, content: buildUserMessage(request.product, payloadJson) },
-  ];
-
-  let completion = await completeInsightJson(messages, config);
-  let report: InsightReport;
-  try {
-    report = parseInsightJson(completion.content, request.product);
-  } catch {
-    completion = await completeInsightJson(messages, config);
-    report = parseInsightJson(completion.content, request.product);
-  }
-
-  if (insightLooksLikeChartDump(report)) {
-    throw new InterpretError("CHART_DUMP", "Model restated raw chart fields instead of insights");
-  }
-
+  const report = buildStructuredReport(request, payload);
+  const meta = buildReportMeta(payload, { cacheHit: false });
+  const generated: GeneratedInsight = { report, meta };
+  reportCache.set(key, generated);
   return {
-    report,
-    meta: buildReportMeta(payload, completion),
+    report: structuredClone(report),
+    meta: structuredClone(meta),
   };
 }

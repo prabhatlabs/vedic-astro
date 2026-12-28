@@ -7,6 +7,7 @@ import type {
   InsightRequest,
 } from "@vedic-astro/shared";
 import { apiUrl } from "../backend.ts";
+import { markInsightCacheHit, readCachedInsight, writeCachedInsight } from "./insightCache.ts";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 
@@ -64,10 +65,19 @@ export function fetchChart(request: CalculationRequest): Promise<ChartResult> {
   return postJson<ChartResult>("/v1/charts", request);
 }
 
-export function fetchInsight(request: InsightRequest): Promise<InsightDocument> {
-  return postJson<InsightDocument>("/v1/insights", request);
+export async function fetchInsight(request: InsightRequest): Promise<InsightDocument> {
+  const cached = readCachedInsight<InsightDocument>(request);
+  if (cached) return markInsightCacheHit(cached);
+  const response = await postJson<InsightDocument>("/v1/insights", request);
+  writeCachedInsight(request, response);
+  return response;
 }
 
-export function fetchInsightBundle(request: InsightRequest): Promise<InsightBundle> {
-  return postJson<InsightBundle>("/v1/insights", { ...request, bundle: true });
+export async function fetchInsightBundle(request: InsightRequest): Promise<InsightBundle> {
+  const bundleRequest: InsightRequest = { ...request, bundle: true };
+  const cached = readCachedInsight<InsightBundle>(bundleRequest);
+  if (cached) return markInsightCacheHit(cached);
+  const response = await postJson<InsightBundle>("/v1/insights", bundleRequest);
+  writeCachedInsight(bundleRequest, response);
+  return response;
 }

@@ -7,7 +7,6 @@ import { dirname, resolve } from "node:path";
 import { InterpretError } from "./errors.ts";
 import { buildProductPayload, serializeProductPayload, type ProductRequest } from "./facts.ts";
 import { generateInsightReport } from "./generate.ts";
-import { resolveModelConfig } from "./freeai.ts";
 import { assertChartResult } from "./payload.ts";
 import { productNeedsChart, resolveProduct, type HoroscopePeriod, type ProductId } from "./products.ts";
 import { loadInsightPrompt } from "./prompt.ts";
@@ -131,7 +130,7 @@ Options:
   --date --time --timezone --lat --lon
   --out PATH         Write to a .json file or directory
   --stdout           Print the insight JSON
-  --dry-run          Build the fact payload without calling FreeAI
+  --dry-run          Build the fact payload only
 `);
 }
 
@@ -238,7 +237,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const generated = await generateInsightReport(request, resolveModelConfig());
+  const generated = await generateInsightReport(request);
   const generatedAt = generated.meta.generated_at;
   const document = renderInsightDocument(generated.report, generated.meta);
   const outputPath = resolveOutputPath(args.out, defaultReportFileName(payload, generatedAt));
@@ -248,7 +247,7 @@ async function main(): Promise<void> {
   await Bun.write(outputPath.replace(/\.json$/, ".meta.json"), `${JSON.stringify(generated.meta, null, 2)}\n`);
 
   process.stderr.write(`Wrote ${outputPath}\n`);
-  process.stderr.write(`Served model ${generated.meta.served_model}\n`);
+  process.stderr.write(`Generated deterministically (schema ${generated.report.schema_version})\n`);
   if (args.stdout) process.stdout.write(document);
 }
 

@@ -6,7 +6,6 @@ import {
   type MatchingGender,
 } from "@vedic-astro/shared";
 import { generateInsightReport } from "./generate.ts";
-import type { FreeAIConfig } from "./freeai.ts";
 
 export type KundliInsightBundleRequest = {
   chart: ChartResult;
@@ -18,37 +17,30 @@ export type KundliInsightBundleRequest = {
 async function generateDocument(
   request: KundliInsightBundleRequest,
   product: "kundli" | "career" | "love" | "business" | "dasha_phal" | "horoscope",
-  config: FreeAIConfig,
   period?: HoroscopePeriod,
 ): Promise<InsightDocument> {
-  const generated = await generateInsightReport(
-    {
-      product,
-      chart: request.chart,
-      evaluation_utc: request.chart.transits?.evaluation_utc ?? request.chart.dashas.evaluation_at,
-      ...(period ? { period } : {}),
-      ...(period === "yearly" && request.year !== undefined ? { year: request.year } : {}),
-      ...(request.name ? { name: request.name } : {}),
-      ...(request.gender ? { gender: request.gender } : {}),
-    },
-    config,
-  );
+  const generated = await generateInsightReport({
+    product,
+    chart: request.chart,
+    evaluation_utc: request.chart.transits?.evaluation_utc ?? request.chart.dashas.evaluation_at,
+    ...(period ? { period } : {}),
+    ...(period === "yearly" && request.year !== undefined ? { year: request.year } : {}),
+    ...(request.name ? { name: request.name } : {}),
+    ...(request.gender ? { gender: request.gender } : {}),
+  });
   return { ...generated.report, meta: generated.meta };
 }
 
-export async function generateKundliInsightBundle(
-  request: KundliInsightBundleRequest,
-  config: FreeAIConfig,
-): Promise<InsightBundle> {
-  const kundli = await generateDocument(request, "kundli", config);
-  const career = await generateDocument(request, "career", config);
-  const love = await generateDocument(request, "love", config);
-  const business = await generateDocument(request, "business", config);
-  const dasha_phal = await generateDocument(request, "dasha_phal", config);
-  const daily = await generateDocument(request, "horoscope", config, "daily");
-  const weekly = await generateDocument(request, "horoscope", config, "weekly");
-  const monthly = await generateDocument(request, "horoscope", config, "monthly");
-  const yearly = await generateDocument(request, "horoscope", config, "yearly");
+export async function generateKundliInsightBundle(request: KundliInsightBundleRequest): Promise<InsightBundle> {
+  const kundli = await generateDocument(request, "kundli");
+  const career = await generateDocument(request, "career");
+  const love = await generateDocument(request, "love");
+  const business = await generateDocument(request, "business");
+  const dasha_phal = await generateDocument(request, "dasha_phal");
+  const daily = await generateDocument(request, "horoscope", "daily");
+  const weekly = await generateDocument(request, "horoscope", "weekly");
+  const monthly = await generateDocument(request, "horoscope", "monthly");
+  const yearly = await generateDocument(request, "horoscope", "yearly");
 
   return {
     kundli,

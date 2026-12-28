@@ -113,4 +113,4 @@ export const PRODUCTS = [
 
 export const HOROSCOPE_PERIODS = ["daily", "weekly", "monthly", "yearly"] as const;
 export const MATCHING_GENDERS = ["male", "female"] as const;
-export const INSIGHT_SCHEMA_VERSION = "1.0.0";
+export const INSIGHT_SCHEMA_VERSION = "2.0.0";

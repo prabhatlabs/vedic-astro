@@ -12,4 +12,5 @@ export type FetchImpl = (input: string | URL | Request, init?: RequestInit) => P
 
 export type ApiOptions = {
   fetchImpl?: FetchImpl;
+  cacheSize?: number;
 };

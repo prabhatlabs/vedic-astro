@@ -1,17 +1,244 @@
-import { INSIGHT_SCHEMA_VERSION, type InsightItem, type InsightReport, type ProductId } from "@vedic-astro/shared";
+import {
+  INSIGHT_SCHEMA_VERSION,
+  type InsightConfidence,
+  type InsightDashaReading,
+  type InsightDoshaReading,
+  type InsightFact,
+  type InsightGemstoneReading,
+  type InsightParagraph,
+  type InsightPlanetReading,
+  type InsightReport,
+  type InsightSection,
+  type InsightSubsection,
+  type InsightYogaReading,
+  type ProductId,
+} from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
 
-export type { InsightItem, InsightReport };
+export type { InsightReport };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function asStringArray(value: unknown, field: string): string[] {
+function requireString(value: unknown, field: string): string {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty string`);
+  }
+  return value.trim();
+}
+
+function requireStringArray(value: unknown, field: string): string[] {
   if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || !item.trim())) {
     throw new InterpretError("INVALID_INSIGHT", `${field} must be an array of non-empty strings`);
   }
-  return value.map((item) => item.trim());
+  return value.map((item) => (item as string).trim());
+}
+
+function requireNonEmptyStringArray(value: unknown, field: string): string[] {
+  const items = requireStringArray(value, field);
+  if (items.length === 0) throw new InterpretError("INVALID_INSIGHT", `${field} must be non-empty`);
+  return items;
+}
+
+function parseSubsections(value: unknown, field: string): InsightSubsection[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty array`);
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    return {
+      title: requireString(item.title, `${field}[${index}].title`),
+      body: requireString(item.body, `${field}[${index}].body`),
+    };
+  });
+}
+
+function parseParagraphs(value: unknown, field: string): InsightParagraph[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty array`);
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    const body = requireString(item.body, `${field}[${index}].body`);
+    if (item.heading === undefined) return { body };
+    return { heading: requireString(item.heading, `${field}[${index}].heading`), body };
+  });
+}
+
+function parseFacts(value: unknown, field: string): InsightFact[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty array`);
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    return {
+      label: requireString(item.label, `${field}[${index}].label`),
+      value: requireString(item.value, `${field}[${index}].value`),
+    };
+  });
+}
+
+function parseConfidence(value: unknown, field: string): InsightConfidence {
+  if (value !== "low" && value !== "moderate" && value !== "high") {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be low, moderate, or high`);
+  }
+  return value;
+}
+
+function parsePlanetItems(value: unknown, field: string): InsightPlanetReading[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty array`);
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    const house = item.house;
+    if (house !== null && (typeof house !== "number" || !Number.isInteger(house))) {
+      throw new InterpretError("INVALID_INSIGHT", `${field}[${index}].house must be a number or null`);
+    }
+    if (typeof item.pada !== "number" || !Number.isInteger(item.pada)) {
+      throw new InterpretError("INVALID_INSIGHT", `${field}[${index}].pada must be an integer`);
+    }
+    if (typeof item.retrograde !== "boolean") {
+      throw new InterpretError("INVALID_INSIGHT", `${field}[${index}].retrograde must be a boolean`);
+    }
+    return {
+      graha: requireString(item.graha, `${field}[${index}].graha`),
+      rashi: requireString(item.rashi, `${field}[${index}].rashi`),
+      house,
+      nakshatra: requireString(item.nakshatra, `${field}[${index}].nakshatra`),
+      pada: item.pada,
+      dignity: requireStringArray(item.dignity ?? [], `${field}[${index}].dignity`),
+      retrograde: item.retrograde,
+      reading: requireString(item.reading, `${field}[${index}].reading`),
+      confidence: parseConfidence(item.confidence, `${field}[${index}].confidence`),
+    };
+  });
+}
+
+function parseDashaItems(value: unknown, field: string): InsightDashaReading[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty array`);
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    if (typeof item.current !== "boolean") {
+      throw new InterpretError("INVALID_INSIGHT", `${field}[${index}].current must be a boolean`);
+    }
+    return {
+      lord: requireString(item.lord, `${field}[${index}].lord`),
+      start: requireString(item.start, `${field}[${index}].start`),
+      end: requireString(item.end, `${field}[${index}].end`),
+      current: item.current,
+      reading: requireString(item.reading, `${field}[${index}].reading`),
+    };
+  });
+}
+
+function parseYogaItems(value: unknown, field: string): InsightYogaReading[] {
+  if (!Array.isArray(value)) throw new InterpretError("INVALID_INSIGHT", `${field} must be an array`);
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    return {
+      rule_id: requireString(item.rule_id, `${field}[${index}].rule_id`),
+      name: requireString(item.name, `${field}[${index}].name`),
+      status: requireString(item.status, `${field}[${index}].status`),
+      definition: requireString(item.definition, `${field}[${index}].definition`),
+      effect: requireString(item.effect, `${field}[${index}].effect`),
+    };
+  });
+}
+
+function parseDoshaItems(value: unknown, field: string): InsightDoshaReading[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty array`);
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    return {
+      key: requireString(item.key, `${field}[${index}].key`),
+      name: requireString(item.name, `${field}[${index}].name`),
+      status: requireString(item.status, `${field}[${index}].status`),
+      reading: requireString(item.reading, `${field}[${index}].reading`),
+    };
+  });
+}
+
+function parseGemstoneItems(value: unknown, field: string): InsightGemstoneReading[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must be a non-empty array`);
+  }
+  return value.map((item, index) => {
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${field}[${index}] must be an object`);
+    return {
+      role: requireString(item.role, `${field}[${index}].role`),
+      title: requireString(item.title, `${field}[${index}].title`),
+      gemstone: requireString(item.gemstone, `${field}[${index}].gemstone`),
+      how_to_wear: requireString(item.how_to_wear, `${field}[${index}].how_to_wear`),
+      mantra: requireString(item.mantra, `${field}[${index}].mantra`),
+      rationale: requireString(item.rationale, `${field}[${index}].rationale`),
+    };
+  });
+}
+
+function parseSection(value: unknown, index: number): InsightSection {
+  if (!isRecord(value)) throw new InterpretError("INVALID_INSIGHT", `sections[${index}] must be an object`);
+  const id = requireString(value.id, `sections[${index}].id`);
+  const kind = requireString(value.kind, `sections[${index}].kind`);
+  const title = requireString(value.title, `sections[${index}].title`);
+  const field = `sections[${index}]`;
+
+  switch (kind) {
+    case "overview":
+      return { id: "overview", kind: "overview", title, paragraphs: requireNonEmptyStringArray(value.paragraphs, `${field}.paragraphs`) };
+    case "ascendant":
+      return {
+        id: "ascendant",
+        kind: "ascendant",
+        title,
+        rashi: requireString(value.rashi, `${field}.rashi`),
+        lord: requireString(value.lord, `${field}.lord`),
+        subsections: parseSubsections(value.subsections, `${field}.subsections`),
+      };
+    case "planets":
+      return { id: "planets", kind: "planets", title, items: parsePlanetItems(value.items, `${field}.items`) };
+    case "dashas":
+      return { id: "dashas", kind: "dashas", title, items: parseDashaItems(value.items, `${field}.items`) };
+    case "yogas":
+      return { id: "yogas", kind: "yogas", title, items: parseYogaItems(value.items, `${field}.items`) };
+    case "doshas":
+      return { id: "doshas", kind: "doshas", title, items: parseDoshaItems(value.items, `${field}.items`) };
+    case "gemstones":
+      return { id: "gemstones", kind: "gemstones", title, items: parseGemstoneItems(value.items, `${field}.items`) };
+    case "paragraphs":
+      return { id, kind: "paragraphs", title, items: parseParagraphs(value.items, `${field}.items`) };
+    case "subsections":
+      return { id, kind: "subsections", title, items: parseSubsections(value.items, `${field}.items`) };
+    case "facts":
+      return { id, kind: "facts", title, items: parseFacts(value.items, `${field}.items`) };
+    default:
+      throw new InterpretError("INVALID_INSIGHT", `${field}.kind is invalid`);
+  }
+}
+
+export function validateInsightReport(value: unknown, product: ProductId): InsightReport {
+  if (!isRecord(value)) throw new InterpretError("INVALID_INSIGHT", "Insight report must be an object");
+  if (value.schema_version !== INSIGHT_SCHEMA_VERSION) {
+    throw new InterpretError("INVALID_INSIGHT", `schema_version must be ${INSIGHT_SCHEMA_VERSION}`);
+  }
+  if (!Array.isArray(value.sections) || value.sections.length === 0) {
+    throw new InterpretError("INVALID_INSIGHT", "sections must be a non-empty array");
+  }
+  return {
+    schema_version: INSIGHT_SCHEMA_VERSION,
+    product,
+    title: requireString(value.title, "title"),
+    summary: requireString(value.summary, "summary"),
+    sections: value.sections.map((section, index) => parseSection(section, index)),
+    guidance: requireNonEmptyStringArray(value.guidance, "guidance"),
+    cautions: requireNonEmptyStringArray(value.cautions, "cautions"),
+    qualifications: requireNonEmptyStringArray(value.qualifications, "qualifications"),
+  };
 }
 
 export function parseInsightJson(raw: string, product: ProductId): InsightReport {
@@ -22,53 +249,7 @@ export function parseInsightJson(raw: string, product: ProductId): InsightReport
   } catch {
     throw new InterpretError("INVALID_INSIGHT", "Model output is not valid JSON");
   }
-  if (!isRecord(parsed)) {
-    throw new InterpretError("INVALID_INSIGHT", "Insight JSON must be an object");
-  }
-
-  const insightsRaw = parsed.insights;
-  if (!Array.isArray(insightsRaw) || insightsRaw.length === 0) {
-    throw new InterpretError("INVALID_INSIGHT", "insights must be a non-empty array");
-  }
-
-  const insights: InsightItem[] = insightsRaw.map((item, index) => {
-    if (!isRecord(item)) {
-      throw new InterpretError("INVALID_INSIGHT", `insights[${index}] must be an object`);
-    }
-    const confidence = item.confidence;
-    if (confidence !== "low" && confidence !== "moderate" && confidence !== "high") {
-      throw new InterpretError("INVALID_INSIGHT", `insights[${index}].confidence is invalid`);
-    }
-    if (typeof item.topic !== "string" || typeof item.prediction !== "string" || typeof item.timing !== "string") {
-      throw new InterpretError("INVALID_INSIGHT", `insights[${index}] is missing text fields`);
-    }
-    const supportingFacts = asStringArray(item.supporting_facts, `insights[${index}].supporting_facts`);
-    if (supportingFacts.length === 0) {
-      throw new InterpretError("INVALID_INSIGHT", `insights[${index}].supporting_facts must not be empty`);
-    }
-    return {
-      topic: item.topic.trim(),
-      prediction: item.prediction.trim(),
-      timing: item.timing.trim(),
-      supporting_facts: supportingFacts,
-      confidence,
-    };
-  });
-
-  if (typeof parsed.title !== "string" || typeof parsed.summary !== "string") {
-    throw new InterpretError("INVALID_INSIGHT", "title and summary are required");
-  }
-
-  return {
-    schema_version: INSIGHT_SCHEMA_VERSION,
-    product,
-    title: parsed.title.trim(),
-    summary: parsed.summary.trim(),
-    insights,
-    guidance: asStringArray(parsed.guidance, "guidance"),
-    cautions: asStringArray(parsed.cautions, "cautions"),
-    qualifications: asStringArray(parsed.qualifications, "qualifications"),
-  };
+  return validateInsightReport(parsed, product);
 }
 
 export function insightLooksLikeChartDump(report: InsightReport): boolean {

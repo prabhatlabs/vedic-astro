@@ -7,20 +7,90 @@ export type ProductId = (typeof PRODUCTS)[number];
 
 export type InsightConfidence = "low" | "moderate" | "high";
 
-export type InsightItem = {
-  topic: string;
-  prediction: string;
-  timing: string;
-  supporting_facts: string[];
+export type InsightSubsection = {
+  title: string;
+  body: string;
+};
+
+export type InsightParagraph = {
+  heading?: string;
+  body: string;
+};
+
+export type InsightFact = {
+  label: string;
+  value: string;
+};
+
+export type InsightPlanetReading = {
+  graha: string;
+  rashi: string;
+  house: number | null;
+  nakshatra: string;
+  pada: number;
+  dignity: string[];
+  retrograde: boolean;
+  reading: string;
   confidence: InsightConfidence;
 };
+
+export type InsightDashaReading = {
+  lord: string;
+  start: string;
+  end: string;
+  current: boolean;
+  reading: string;
+};
+
+export type InsightYogaReading = {
+  rule_id: string;
+  name: string;
+  status: string;
+  definition: string;
+  effect: string;
+};
+
+export type InsightDoshaReading = {
+  key: string;
+  name: string;
+  status: string;
+  reading: string;
+};
+
+export type InsightGemstoneReading = {
+  role: string;
+  title: string;
+  gemstone: string;
+  how_to_wear: string;
+  mantra: string;
+  rationale: string;
+};
+
+export type InsightSection =
+  | { id: "overview"; kind: "overview"; title: string; paragraphs: string[] }
+  | {
+      id: "ascendant";
+      kind: "ascendant";
+      title: string;
+      rashi: string;
+      lord: string;
+      subsections: InsightSubsection[];
+    }
+  | { id: "planets"; kind: "planets"; title: string; items: InsightPlanetReading[] }
+  | { id: "dashas"; kind: "dashas"; title: string; items: InsightDashaReading[] }
+  | { id: "yogas"; kind: "yogas"; title: string; items: InsightYogaReading[] }
+  | { id: "doshas"; kind: "doshas"; title: string; items: InsightDoshaReading[] }
+  | { id: "gemstones"; kind: "gemstones"; title: string; items: InsightGemstoneReading[] }
+  | { id: string; kind: "paragraphs"; title: string; items: InsightParagraph[] }
+  | { id: string; kind: "subsections"; title: string; items: InsightSubsection[] }
+  | { id: string; kind: "facts"; title: string; items: InsightFact[] };
 
 export type InsightReport = {
   schema_version: typeof INSIGHT_SCHEMA_VERSION;
   product: ProductId;
   title: string;
   summary: string;
-  insights: InsightItem[];
+  sections: InsightSection[];
   guidance: string[];
   cautions: string[];
   qualifications: string[];
@@ -40,10 +110,13 @@ export type InsightMeta = {
   payload_version: string;
   prompt_id: string;
   prompt_version: string;
+  content_version: string;
+  generation_mode: "deterministic" | "llm";
   requested_models: string[];
-  served_model: string;
+  served_model: string | null;
   freeai_id: string | null;
   usage: InsightUsage | null;
+  cache_hit?: boolean;
 };
 
 export type InsightDocument = InsightReport & {

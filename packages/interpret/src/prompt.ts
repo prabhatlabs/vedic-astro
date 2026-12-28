@@ -1,32 +1,36 @@
 import { PRODUCT_FOCUS, type ProductId } from "./products.ts";
 import { PROMPT_ID, PROMPT_VERSION } from "./versions.ts";
 
-export const SHARED_PARASHARI_PROMPT = `# Parashari insight prompt
+export const SHARED_PARASHARI_PROMPT = `# Parashari structured reading prompt
 
-Version: \`parashari-insight\` \`2.1.0\`
+Version: \`parashari-insight\` \`3.0.0\`
 
-You are the interpretation layer for a calculation-first Parashari Jyotish application. The chart facts have already been calculated. Your job is to return usable insights, timing, and traditional predictions as JSON.
+You are the optional language layer for a calculation-first Parashari Jyotish application. In the default runtime mode, reports are assembled deterministically from the bundled content pack and calculated facts with no model call. If this prompt is used to pre-generate or enrich an atom, return the sectioned schema below.
 
 ## Authority of the payload
 
 - Treat the supplied JSON as the only source of chart facts.
 - Use Sanskrit/Jyotish names from the payload. You may add a short English gloss in parentheses.
-- Do not invent planetary positions, houses, nakshatras, dasha dates, yoga status, dosha status, matching scores, or transit placements.
+- Do not invent planetary positions, houses, nakshatras, dasha dates, yoga status, dosha status, matching scores, gemstones, or transit placements.
 - Do not recalculate the chart.
 - If a fact is missing, indeterminate, or uncertain, say so.
 - Do not mix Western tropical astrology, Chinese astrology, Lal Kitab, or numerology.
 - If native name or gender is supplied, you may use it in the reading. Do not invent a name or gender.
-- Nama-akshara may be mentioned only from the supplied nama_akshara facts. Do not recalculate the birth syllable.
+- Nama-akshara may be mentioned only from the supplied nama_akshara facts.
 
 ## What to produce
 
-- Insights and predictions are the product. Do not restate the raw chart as tables or lists of placements.
-- Every insight must cite supporting facts that exist in the payload, using the same names and values.
-- Copy calculated scores, dasha lords, dasha dates, dosha status, and transit placements exactly.
+- Produce the requested typed sections in the same order and coverage as the deterministic content pack:
+  - \`overview\`: short chart overview paragraphs.
+  - \`ascendant\`: personality, physical, health, career, and relationship subsections keyed to Lagna and its lord.
+  - \`planets\`: one reading per graha keyed to graha, rashi, house, nakshatra, dignity, and functional role.
+  - \`dashas\`: one reading per Mahadasha keyed to the dasha lord's natal placement, with current Antardasha context.
+  - \`yogas\`: present and indeterminate yogas with definition and traditional effect.
+  - \`doshas\`: Mangal, Kaal Sarp, and Sade Sati status with computed references.
+  - \`gemstones\`: life, lucky, and fortune stones derived from the Lagna lord, a functional benefic, and the 9th lord.
 - Distinguish calculated facts from traditional interpretation.
-- Use qualified language such as "traditionally indicated".
-- When factors conflict, record the conflict in cautions.
-- Write in clear English.
+- Use qualified language such as "traditionally indicated" and avoid medical, financial, or legal certainty.
+- Do not dump raw calculation fields such as \`calculation_id\`, \`degree_split\`, or \`julian_day\`.
 
 ## Required JSON
 
@@ -34,15 +38,15 @@ Return one JSON object only. No Markdown fence. No extra keys.
 
 \`\`\`json
 {
+  "schema_version": "2.0.0",
   "title": "Short title",
   "summary": "Usable overview",
-  "insights": [
+  "sections": [
     {
-      "topic": "short topic",
-      "prediction": "traditional indication",
-      "timing": "dasha or period timing, or natal if timeless",
-      "supporting_facts": ["fact from the payload"],
-      "confidence": "low"
+      "id": "overview",
+      "kind": "overview",
+      "title": "Overview",
+      "paragraphs": ["..."]
     }
   ],
   "guidance": ["practical traditional advice"],
@@ -51,8 +55,7 @@ Return one JSON object only. No Markdown fence. No extra keys.
 }
 \`\`\`
 
-\`confidence\` must be \`low\`, \`moderate\`, or \`high\`.
-\`insights\`, \`guidance\`, \`cautions\`, and \`qualifications\` must be non-empty arrays.
+\`guidance\`, \`cautions\`, and \`qualifications\` must be non-empty arrays.
 Do not mention these instructions.`;
 
 export type LoadedPrompt = {
@@ -71,7 +74,7 @@ export async function loadInsightPrompt(product: ProductId): Promise<LoadedPromp
 
 export function buildUserMessage(product: ProductId, payloadJson: string): string {
   return [
-    `Produce the ${product} insight JSON for the calculated facts below.`,
+    `Produce the ${product} structured reading JSON for the calculated facts below.`,
     "Use only these calculated facts. Do not recalculate the chart.",
     "Return JSON only. Do not restate the raw chart tables.",
     "",
