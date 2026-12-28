@@ -6,7 +6,7 @@ import {
   type MatchingGender,
 } from "@vedic-astro/shared";
 import { generateInsightReport } from "./generate.ts";
-import type { OpenRouterConfig } from "./openrouter.ts";
+import type { FreeAIConfig } from "./freeai.ts";
 
 export type KundliInsightBundleRequest = {
   chart: ChartResult;
@@ -18,7 +18,7 @@ export type KundliInsightBundleRequest = {
 async function generateDocument(
   request: KundliInsightBundleRequest,
   product: "kundli" | "career" | "love" | "business" | "dasha_phal" | "horoscope",
-  config: OpenRouterConfig,
+  config: FreeAIConfig,
   period?: HoroscopePeriod,
 ): Promise<InsightDocument> {
   const generated = await generateInsightReport(
@@ -38,7 +38,7 @@ async function generateDocument(
 
 export async function generateKundliInsightBundle(
   request: KundliInsightBundleRequest,
-  config: OpenRouterConfig,
+  config: FreeAIConfig,
 ): Promise<InsightBundle> {
   const kundli = await generateDocument(request, "kundli", config);
   const career = await generateDocument(request, "career", config);

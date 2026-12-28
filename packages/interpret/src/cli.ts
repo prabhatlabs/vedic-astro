@@ -7,7 +7,7 @@ import { dirname, resolve } from "node:path";
 import { InterpretError } from "./errors.ts";
 import { buildProductPayload, serializeProductPayload, type ProductRequest } from "./facts.ts";
 import { generateInsightReport } from "./generate.ts";
-import { resolveModelConfig } from "./openrouter.ts";
+import { resolveModelConfig } from "./freeai.ts";
 import { assertChartResult } from "./payload.ts";
 import { productNeedsChart, resolveProduct, type HoroscopePeriod, type ProductId } from "./products.ts";
 import { loadInsightPrompt } from "./prompt.ts";
@@ -131,7 +131,7 @@ Options:
   --date --time --timezone --lat --lon
   --out PATH         Write to a .json file or directory
   --stdout           Print the insight JSON
-  --dry-run          Build the fact payload without calling OpenRouter
+  --dry-run          Build the fact payload without calling FreeAI
 `);
 }
 

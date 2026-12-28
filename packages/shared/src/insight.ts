@@ -42,7 +42,7 @@ export type InsightMeta = {
   prompt_version: string;
   requested_models: string[];
   served_model: string;
-  openrouter_id: string | null;
+  freeai_id: string | null;
   usage: InsightUsage | null;
 };
 

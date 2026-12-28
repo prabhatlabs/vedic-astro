@@ -1,13 +1,13 @@
 import type { InsightMeta, InsightReport } from "@vedic-astro/shared";
 import type { ProductPayload } from "./facts.ts";
-import type { OpenRouterResult } from "./openrouter.ts";
+import type { FreeAIResult } from "./freeai.ts";
 import { INTERPRET_PACKAGE_VERSION, PROMPT_ID, PROMPT_VERSION } from "./versions.ts";
 
 export type ReportMeta = InsightMeta;
 
 export function buildReportMeta(
   payload: ProductPayload,
-  completion: OpenRouterResult,
+  completion: FreeAIResult,
   generatedAt = new Date().toISOString(),
 ): ReportMeta {
   return {
@@ -20,7 +20,7 @@ export function buildReportMeta(
     prompt_version: PROMPT_VERSION,
     requested_models: completion.requestedModels,
     served_model: completion.model,
-    openrouter_id: completion.rawId,
+    freeai_id: completion.rawId,
     usage: completion.usage,
   };
 }

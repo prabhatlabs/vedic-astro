@@ -1,7 +1,7 @@
 import { InterpretError } from "./errors.ts";
 import { buildProductPayload, serializeProductPayload, type ProductRequest } from "./facts.ts";
 import { insightLooksLikeChartDump, parseInsightJson, type InsightReport } from "./insight.ts";
-import { completeInsightJson, type OpenRouterConfig } from "./openrouter.ts";
+import { completeInsightJson, type FreeAIConfig } from "./freeai.ts";
 import { buildUserMessage, loadInsightPrompt } from "./prompt.ts";
 import { buildReportMeta, type ReportMeta } from "./report.ts";
 
@@ -12,7 +12,7 @@ export type GeneratedInsight = {
 
 export async function generateInsightReport(
   request: ProductRequest,
-  config: OpenRouterConfig,
+  config: FreeAIConfig,
 ): Promise<GeneratedInsight> {
   const payload = buildProductPayload(request);
   const payloadJson = serializeProductPayload(payload);

@@ -1,5 +1,5 @@
 export type ApiBindings = {
-  OPENROUTER_API_KEY?: string;
+  FREEAI_API_KEY?: string;
   LLM_MODEL?: string;
   LLM_FALLBACK_MODEL?: string;
 };

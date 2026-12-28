@@ -106,7 +106,7 @@ describe("insight API", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(CHART_BODY),
       },
-      { OPENROUTER_API_KEY: "test-key" },
+      { FREEAI_API_KEY: "test-key" },
     );
 
     expect(response.status).toBe(200);
@@ -152,7 +152,7 @@ describe("insight API", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...CHART_BODY, product: "career" }),
       },
-      { OPENROUTER_API_KEY: "test-key" },
+      { FREEAI_API_KEY: "test-key" },
     );
     expect(career.status).toBe(200);
     expect(((await career.json()) as { product: string }).product).toBe("career");
@@ -166,7 +166,7 @@ describe("insight API", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...CHART_BODY, product: "horoscope", period: "weekly" }),
       },
-      { OPENROUTER_API_KEY: "test-key" },
+      { FREEAI_API_KEY: "test-key" },
     );
     expect(horoscope.status).toBe(200);
     expect(((await horoscope.json()) as { product: string }).product).toBe("horoscope");
@@ -204,7 +204,7 @@ describe("insight API", () => {
           year: 2026,
         }),
       },
-      { OPENROUTER_API_KEY: "test-key" },
+      { FREEAI_API_KEY: "test-key" },
     );
 
     expect(response.status).toBe(200);
@@ -272,7 +272,7 @@ describe("insight API", () => {
           native: { name: "Prabhat Mishra", gender: "male" },
         }),
       },
-      { OPENROUTER_API_KEY: "test-key" },
+      { FREEAI_API_KEY: "test-key" },
     );
 
     expect(response.status).toBe(200);
@@ -314,7 +314,7 @@ describe("insight API", () => {
     });
   });
 
-  test("POST /v1/insights requires an OpenRouter API key", async () => {
+  test("POST /v1/insights requires a FreeAI API key", async () => {
     const app = createApi(() => initWasmEphemeris());
     const response = await app.request(
       "/v1/insights",
@@ -328,7 +328,7 @@ describe("insight API", () => {
 
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({
-      error: { code: "MISSING_API_KEY", message: "OPENROUTER_API_KEY is required" },
+      error: { code: "MISSING_API_KEY", message: "FREEAI_API_KEY is required" },
     });
   });
 });
