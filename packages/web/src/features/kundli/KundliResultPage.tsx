@@ -31,6 +31,7 @@ import { ReportPanel } from "./ReportPanel.tsx";
 import { SummaryPanel } from "./SummaryPanel.tsx";
 import { isLifeTabId, moreDetailsTarget, resolveKundliTab, type KundliTabId } from "./navigation.ts";
 import { useKundliSession } from "./session.tsx";
+import { Badge } from "../../components/Badge.tsx";
 
 const TABS = [
   { id: "summary", label: "Summary", icon: <LuSparkles /> },
