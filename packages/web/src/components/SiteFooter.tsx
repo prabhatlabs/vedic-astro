@@ -4,17 +4,17 @@ import { List } from "./List.tsx";
 import { Text } from "./Text.tsx";
 
 const GENERATED = [
-  "Sidereal janam kundli from date, time, and place of birth",
-  "Lahiri ayanamsa planetary positions",
-  "Whole-sign houses counted from the lagna",
+  "A kundli from your date, time and place of birth",
+  "Planet positions using the Lahiri ayanamsa",
+  "Whole-sign houses from your rising sign",
 ];
 
 const PROVIDED = [
-  "Birth panchang, avakhada, and nama-akshara",
-  "North and South Indian charts with vargas",
-  "Vimshottari dasha periods",
-  "Career, marriage, business, future, and horoscope sections",
-  "A free traditional report from the same kundli",
+  "A portrait of your nature",
+  "Answers on love, career, home, health and education",
+  "Guidance on challenges and luck",
+  "Daily, weekly, monthly and yearly horoscopes",
+  "Full charts, panchang and dasha periods",
 ];
 
 export function SiteFooter() {
@@ -24,8 +24,7 @@ export function SiteFooter() {
         <div className="grid gap-3">
           <Brand markClassName="h-10 w-10 text-xl" />
           <Text variant="description" className="max-w-sm">
-            A free Parashari kundli generated from the birth moment, then opened into the traditional sections of the
-            same chart.
+            A free janam kundli explained in everyday language, with the full traditional chart whenever you want it.
           </Text>
         </div>
 

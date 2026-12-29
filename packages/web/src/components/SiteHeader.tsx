@@ -3,6 +3,13 @@ import { Brand } from "./Brand.tsx";
 import { ButtonLink } from "./Button.tsx";
 import { TextLink } from "./TextLink.tsx";
 
+const LINKS = [
+  { id: "sample", label: "Sample" },
+  { id: "included", label: "What's inside" },
+  { id: "how-it-works", label: "How it works" },
+  { id: "faq", label: "FAQ" },
+];
+
 export function SiteHeader() {
   const location = useLocation();
   const onHome = location.pathname === "/";
@@ -13,9 +20,12 @@ export function SiteHeader() {
         <Brand />
 
         <div className="flex items-center gap-4">
-          <nav className="hidden items-center gap-4 text-sm text-secondary-fg md:flex">
-            <TextLink href={onHome ? "#how-it-works" : "/#how-it-works"}>How it works</TextLink>
-            <TextLink href={onHome ? "#included" : "/#included"}>Includes</TextLink>
+          <nav className="hidden items-center gap-6 text-sm text-secondary-fg md:flex">
+            {LINKS.map((link) => (
+              <TextLink key={link.id} href={`${onHome ? "" : "/"}#${link.id}`}>
+                {link.label}
+              </TextLink>
+            ))}
           </nav>
           <ButtonLink href={onHome ? "#birth-form" : "/"} size="sm">
             {onHome ? "Create Kundli" : "New Kundli"}

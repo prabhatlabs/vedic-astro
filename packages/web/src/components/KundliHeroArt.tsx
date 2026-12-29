@@ -1,4 +1,4 @@
-function NorthChart({ className = "" }: { className?: string }) {
+export function NorthChart({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 220 220" className={className} aria-hidden="true">
       <rect x="8" y="8" width="204" height="204" fill="none" className="stroke-accent-soft" strokeWidth="2.4" />

@@ -6,10 +6,12 @@ import { KundliResultPage } from "./features/kundli/KundliResultPage.tsx";
 import { KundliSessionProvider } from "./features/kundli/session.tsx";
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return null;
 }
 
