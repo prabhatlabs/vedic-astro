@@ -37,6 +37,8 @@ export type ChartAnswer = {
   id: string | null;
 };
 
+export type ChatTurn = { question: string; answer: string };
+
 export type AiReview = {
   deterministic_issues: ReportQaIssue[];
   ai_issues: string[];
@@ -306,7 +308,7 @@ function documentContextLines(document: InsightDocument): { lines: string[]; cit
  * titles/topics and new numbers are rejected.
  */
 export async function answerChartQuestion(
-  input: { documents: InsightDocument[]; question: string },
+  input: { documents: InsightDocument[]; question: string; context?: string; history?: ChatTurn[] },
   deps: AiDeps = {},
 ): Promise<ChartAnswer> {
   const question = input.question.trim();
@@ -323,23 +325,31 @@ export async function answerChartQuestion(
   const contextText = contextParts.join("\n");
   const allowedNumbers = collectNumbers(contextText);
 
+  const conversation = [
+    input.context ? `The reader is asking about this part of their reading: ${input.context}` : "",
+    ...(input.history ?? []).map((turn) => `Earlier question: ${turn.question}\nEarlier answer: ${turn.answer}`),
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const config = configFromDeps(deps);
   const messages: ChatMessage[] = [
     {
       role: "system",
       content: [
         "You answer questions about a person's Vedic astrology readings using ONLY the context supplied by the user.",
-        "Answer in plain everyday English. Do not add planets, signs, dates, scores, or advice that are not in the context.",
+        "Answer in plain everyday English, speaking to the reader as 'you'. Avoid planet names, sign names and astrology jargon. Prefer citing the guide questions when they apply. Do not add planets, signs, dates, scores, or advice that are not in the context.",
         "Never give medical, financial, legal, or relationship directives; describe traditional indications and suggest professional advice where relevant.",
         'If the context does not answer the question, say grounded=false and answer: "This is not indicated in the calculated readings provided."',
         'Return JSON only: {"answer": string, "citations": string[], "grounded": boolean}.',
         "Citations must be copied exactly from the context headings/titles given in the user message.",
         "Do not introduce any number that does not appear in the context.",
+        "Use any earlier conversation only to understand what the question refers to. It is not a source of facts.",
       ].join("\n"),
     },
     {
       role: "user",
-      content: `Question: ${question}\n\nContext:\n${contextText}\n\nAllowed citation titles/topics:\n${[...knownCitations].join("\n")}\n\nReturn JSON only.`,
+      content: `Question: ${question}\n\n${conversation ? `Conversation so far:\n${conversation}\n\n` : ""}Context:\n${contextText}\n\nAllowed citation titles/topics:\n${[...knownCitations].join("\n")}\n\nReturn JSON only.`,
     },
   ];
 

@@ -1,35 +1,58 @@
-import { useState } from "react";
-import { HOROSCOPE_PERIODS, type HoroscopePeriod } from "@vedic-astro/shared";
-import { Heading } from "../../components/Heading.tsx";
+import { HOROSCOPE_PERIODS, type HoroscopePeriod, type InsightGuide } from "@vedic-astro/shared";
+import { LuBriefcase, LuCalendarClock, LuCoins, LuCompass, LuHeart, LuHeartPulse, LuSparkles } from "react-icons/lu";
+import { IconBadge } from "../../components/IconBadge.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
-import { Text } from "../../components/Text.tsx";
 import { titleCase } from "../../lib/format.ts";
-import { GuideDisclaimer, GuidePending, ReadingGrid } from "./GuideCategoryPanel.tsx";
-import { useKundliSession } from "./session.tsx";
+import { AskLink, FeatureCard, GuideDisclaimer, GuidePending, PROSE_CLASS, SHEET_CLASS, SectionHeading } from "./ReadingSheet.tsx";
 
 const OPTIONS = HOROSCOPE_PERIODS.map((value) => ({ value, label: titleCase(value) }));
 
-export function HoroscopePanel() {
-  const { getInsight } = useKundliSession();
-  const [period, setPeriod] = useState<HoroscopePeriod>("daily");
-  const guide = getInsight("horoscope", period)?.guide;
+const ICONS: Record<string, typeof LuBriefcase> = {
+  work: LuBriefcase,
+  money: LuCoins,
+  love: LuHeart,
+  health: LuHeartPulse,
+  later: LuCalendarClock,
+  background: LuCompass,
+};
+
+type HoroscopePanelProps = {
+  guide: InsightGuide | undefined;
+  period: HoroscopePeriod;
+  onPeriodChange: (period: HoroscopePeriod) => void;
+  onAsk?: () => void;
+};
+
+export function HoroscopePanel({ guide, period, onPeriodChange, onAsk }: HoroscopePanelProps) {
   if (!guide) return <GuidePending />;
+  const topics = guide.readings.filter((item) => !["later", "background"].includes(item.id));
+  const notes = guide.readings.filter((item) => ["later", "background"].includes(item.id));
 
   return (
-    <div className="grid gap-5">
-      <div className="flex justify-center">
-        <SegmentedControl value={period} options={OPTIONS} onChange={setPeriod} />
+    <>
+      <SectionHeading eyebrow="Your outlook" title="Horoscope" action={<SegmentedControl value={period} options={OPTIONS} onChange={onPeriodChange} />} />
+      <FeatureCard eyebrow={`${titleCase(period)} outlook`} title={guide.headline}>
+        {guide.intro}
+      </FeatureCard>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {[...topics, ...notes].map((item) => {
+          const Icon = ICONS[item.id] ?? LuSparkles;
+          const wide = notes.includes(item) && notes.length === 1;
+          return (
+            <section key={item.id} className={`${SHEET_CLASS} p-5 sm:p-6 ${wide ? "sm:col-span-2" : ""}`}>
+              <div className="flex items-center gap-3">
+                <IconBadge>
+                  <Icon aria-hidden />
+                </IconBadge>
+                <h3 className="text-2xl text-primary-text">{item.title}</h3>
+              </div>
+              <p className={`mt-3 ${PROSE_CLASS}`}>{item.body}</p>
+            </section>
+          );
+        })}
       </div>
-      <div className="text-center">
-        <Heading as="h2" size="feature">
-          {guide.headline}
-        </Heading>
-        <Text variant="lead" className="mt-2">
-          {guide.intro}
-        </Text>
-      </div>
-      <ReadingGrid readings={guide.readings} />
+      {onAsk ? <AskLink onClick={onAsk} label="Ask about this outlook" /> : null}
       <GuideDisclaimer text={guide.disclaimer} />
-    </div>
+    </>
   );
 }

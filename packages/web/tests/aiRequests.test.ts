@@ -28,4 +28,15 @@ describe("AI request builders", () => {
       question: "When is a good work phase?",
     });
   });
+
+  test("ask request bounds context and history", () => {
+    const plain = buildAskRequest({ birth: BIRTH }, "Why?", { context: " ", history: [] });
+    expect(plain).not.toHaveProperty("context");
+    expect(plain).not.toHaveProperty("history");
+    const history = Array.from({ length: 6 }, (_, i) => ({ question: `q${i}`, answer: "a".repeat(2500) }));
+    const body = buildAskRequest({ birth: BIRTH }, "Why?", { context: " Will I own a home? ", history });
+    expect(body.context).toBe("Will I own a home?");
+    expect(body.history?.map((turn) => turn.question)).toEqual(["q2", "q3", "q4", "q5"]);
+    expect(body.history?.[0]?.answer.length).toBe(2000);
+  });
 });

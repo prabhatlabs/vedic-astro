@@ -8,6 +8,7 @@ export function insightRoutes(ensureEngine: () => Promise<void>, options: ApiOpt
   const controller = createInsightController(ensureEngine, options);
   const aiController = createAiController(ensureEngine, options);
   router.post("/", (c) => controller.create(c));
+  router.get("/ai-status", (c) => aiController.status(c));
   router.post("/polish", (c) => aiController.polish(c));
   router.post("/ask", (c) => aiController.ask(c));
   return router;

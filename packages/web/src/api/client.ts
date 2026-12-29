@@ -11,6 +11,7 @@ import { markInsightCacheHit, readCachedInsight, writeCachedInsight } from "./in
 import {
   buildAskRequest,
   buildPolishRequest,
+  type AskConversation,
   type AskRequestBody,
   type ChartAnswer,
   type PolishOptions,
@@ -97,6 +98,16 @@ export function fetchAiPolish(document: InsightDocument, options: PolishOptions 
   return postJson<InsightDocument>("/v1/insights/polish", buildPolishRequest(document, options));
 }
 
-export function fetchAiAnswer(request: InsightRequest, question: string): Promise<ChartAnswer> {
-  return postJson<ChartAnswer>("/v1/insights/ask", buildAskRequest(request, question));
+export function fetchAiAnswer(request: InsightRequest, question: string, conversation?: AskConversation): Promise<ChartAnswer> {
+  return postJson<ChartAnswer>("/v1/insights/ask", buildAskRequest(request, question, conversation));
+}
+
+export async function fetchAiAvailable(): Promise<boolean> {
+  try {
+    const response = await fetch(apiUrl("/v1/insights/ai-status", API_BASE));
+    if (!response.ok) return false;
+    return ((await response.json()) as { available?: unknown }).available === true;
+  } catch {
+    return false;
+  }
 }

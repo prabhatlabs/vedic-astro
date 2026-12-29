@@ -283,6 +283,36 @@ h3,
   }
 }
 
+dialog.sheet::backdrop {
+  background: color-mix(in srgb, var(--color-primary-bg-hover) 35%, var(--color-transparent));
+  backdrop-filter: blur(2px);
+}
+
+dialog.sheet[open] {
+  animation: sheet-in 220ms ease both;
+}
+
+dialog.sheet-side[open] {
+  animation-name: sheet-side-in;
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+}
+
+@keyframes sheet-side-in {
+  from { transform: translateX(32px); opacity: 0; }
+}
+
+.answer-highlight {
+  animation: answer-highlight 2.4s ease;
+}
+
+@keyframes answer-highlight {
+  0%, 60% { box-shadow: 0 0 0 3px var(--color-accent); }
+  100% { box-shadow: 0 0 0 3px var(--color-transparent); }
+}
+
 @media (max-width: 768px) {
   body::before {
     -webkit-mask-size: 480px 480px;
@@ -309,6 +339,7 @@ h3,
   .animate-float,
   .animate-float-slow,
   .animate-mandala,
+  dialog.sheet[open],
   .animate-om-breathe {
     animation: none;
   }
@@ -316,4 +347,9 @@ h3,
   .card-lift:hover {
     transform: none;
   }
+}
+
+/* Keep the reading column clear of the mandala. */
+body:has([data-reading-page])::after {
+  display: none;
 }

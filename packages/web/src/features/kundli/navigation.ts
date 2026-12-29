@@ -53,3 +53,16 @@ export function resolveTechnicalView(view: string | null | undefined, tab?: stri
   if (view && (TECHNICAL_VIEW_IDS as readonly string[]).includes(view)) return view as TechnicalViewId;
   return legacy(tab)?.view ?? "profile";
 }
+
+export const NAV_GROUPS: ReadonlyArray<{ label: string; tabs: readonly KundliTabId[] }> = [
+  { label: "Your reading", tabs: ["about", "horoscope"] },
+  { label: "Life questions", tabs: GUIDE_CATEGORY_IDS },
+  { label: "For experts", tabs: ["technical"] },
+];
+
+const NAV_ORDER = NAV_GROUPS.flatMap((group) => group.tabs);
+
+export function adjacentTabs(tab: KundliTabId): { previous: KundliTabId | null; next: KundliTabId | null } {
+  const index = NAV_ORDER.indexOf(tab);
+  return { previous: NAV_ORDER[index - 1] ?? null, next: NAV_ORDER[index + 1] ?? null };
+}

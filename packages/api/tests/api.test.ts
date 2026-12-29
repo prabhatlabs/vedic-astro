@@ -449,4 +449,34 @@ describe("optional AI endpoints", () => {
     });
     expect(response.status).toBe(400);
   });
+
+  test("GET /v1/insights/ai-status reports whether AI is configured", async () => {
+    const app = createApi(() => initWasmEphemeris());
+    expect(await (await app.request("/v1/insights/ai-status")).json()).toEqual({ available: false });
+    expect(await (await app.request("/v1/insights/ai-status", {}, { FREEAI_API_KEY: "k" })).json()).toEqual({ available: true });
+  });
+
+  test("POST /v1/insights/ask passes context and history without trusting their numbers", async () => {
+    let prompt = "";
+    const inner = fakeAiFetch({ answer: "Wait 98765 days.", citations: ["Will I own a home?"], grounded: true });
+    const app = createApi(() => initWasmEphemeris(), {
+      fetchImpl: async (input, init) => {
+        prompt = String(init?.body);
+        return inner();
+      },
+    });
+    const ask = (extra: object) =>
+      app.request(
+        "/v1/insights/ask",
+        { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...CHART_BODY, question: "And when?", ...extra }) },
+        { FREEAI_API_KEY: "test-key" },
+      );
+    const response = await ask({ context: "Will I own a home?", history: [{ question: "Earlier one?", answer: "Wait 98765 days." }] });
+    expect(response.status).toBe(502);
+    expect(prompt).toContain("part of their reading: Will I own a home?");
+    expect(prompt).toContain("Earlier question: Earlier one?");
+    expect((await ask({ context: 5 })).status).toBe(400);
+    expect((await ask({ history: Array(5).fill({ question: "a", answer: "b" }) })).status).toBe(400);
+    expect((await ask({ history: [{ question: "a" }] })).status).toBe(400);
+  });
 });

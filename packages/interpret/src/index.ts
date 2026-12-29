@@ -10,7 +10,7 @@ export { validateInsightReport, parseInsightJson, insightLooksLikeChartDump } fr
 export { lintInsightReport, collectProseStrings, collectNumbers, assertNoFactDrift } from "./qa.ts";
 export type { ReportQaIssue } from "./qa.ts";
 export { polishInsightReport, answerChartQuestion, reviewReportWithAi, buildPolishMessages } from "./ai.ts";
-export type { AiDeps, AiFetchImpl, ChartAnswer, PolishLength, PolishOptions, PolishStyle, PolishedInsight, AiReview } from "./ai.ts";
+export type { ChatTurn, AiDeps, AiFetchImpl, ChartAnswer, PolishLength, PolishOptions, PolishStyle, PolishedInsight, AiReview } from "./ai.ts";
 export { buildStructuredReport } from "./compose.ts";
 export { LruCache, stableStringify } from "./cache.ts";
 export { generateInsightReport, clearReportCache, reportCacheSize } from "./generate.ts";

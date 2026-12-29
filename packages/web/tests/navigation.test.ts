@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   DEFAULT_KUNDLI_TAB,
   KUNDLI_TAB_IDS,
+  NAV_GROUPS,
+  adjacentTabs,
   isGuideTabId,
   isKundliTabId,
   resolveKundliTab,
@@ -33,5 +35,13 @@ describe("kundli navigation", () => {
     expect(resolveTechnicalView(null, "report")).toBe("reading");
     expect(resolveTechnicalView("topics", "technical")).toBe("topics");
     expect(resolveTechnicalView("bad", "technical")).toBe("profile");
+  });
+
+  test("groups every tab once and pages through them in order", () => {
+    const order = NAV_GROUPS.flatMap((group) => group.tabs);
+    expect([...order].sort()).toEqual([...KUNDLI_TAB_IDS].sort());
+    expect(adjacentTabs("about")).toEqual({ previous: null, next: "horoscope" });
+    expect(adjacentTabs("horoscope")).toEqual({ previous: "about", next: "family" });
+    expect(adjacentTabs("technical")).toEqual({ previous: "education", next: null });
   });
 });

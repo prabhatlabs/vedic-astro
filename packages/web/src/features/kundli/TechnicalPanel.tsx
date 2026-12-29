@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { HOROSCOPE_PERIODS, type ChartResult, type HoroscopePeriod, type ProductId } from "@vedic-astro/shared";
-import { LuListChecks } from "react-icons/lu";
+import { LuChevronDown } from "react-icons/lu";
 import { BulletList } from "../../components/BulletList.tsx";
-import { Card } from "../../components/Card.tsx";
 import { SelectField } from "../../components/SelectField.tsx";
 import { Tabs } from "../../components/Tabs.tsx";
-import { Text } from "../../components/Text.tsx";
 import { titleCase } from "../../lib/format.ts";
 import { formatInsightText } from "../../lib/insightFormat.ts";
 import type { BirthForm } from "../../request.ts";
@@ -15,6 +13,7 @@ import { DashaPanel } from "./DashaPanel.tsx";
 import { InsightReading } from "./InsightReading.tsx";
 import { LifeSectionPanel } from "./LifeSectionPanel.tsx";
 import type { TechnicalViewId } from "./navigation.ts";
+import { SHEET_CLASS, SectionHeading } from "./ReadingSheet.tsx";
 import { useKundliSession } from "./session.tsx";
 
 const VIEWS: Array<{ id: TechnicalViewId; label: string }> = [
@@ -49,24 +48,36 @@ export function TechnicalPanel({ form, chart, view, onViewChange }: TechnicalPan
 
   return (
     <div className="grid min-w-0 gap-5">
-      <Tabs tabs={VIEWS} value={view} onChange={onViewChange} sticky={false} />
+      <SectionHeading eyebrow="For experts" title="Technical details" />
+      <Tabs tabs={VIEWS} value={view} onChange={onViewChange} />
       {view === "profile" ? <BasicPanel form={form} chart={chart} /> : null}
       {view === "charts" ? <ChartsPanel chart={chart} /> : null}
       {view === "dashas" ? <DashaPanel chart={chart} /> : null}
       {view === "topics" ? (
         <>
-          {insight?.guide?.categories.map((category) => (
-            <Card key={category.id} title={`Basis: ${category.title}`} icon={<LuListChecks />}>
-              <div className="grid gap-5">
-                {category.answers.map((answer) => (
-                  <div key={answer.id} className="grid gap-2">
-                    <Text variant="emphasis">{answer.question}</Text>
-                    <BulletList items={answer.basis.map((item) => formatInsightText(item, timeZone))} />
-                  </div>
+          {insight?.guide ? (
+            <section className={`${SHEET_CLASS} px-5 py-5 sm:px-6`}>
+              <h3 className="text-2xl text-primary-text">Reasoning behind each answer</h3>
+              <div className="mt-3 divide-y divide-secondary-border/70">
+                {insight.guide.categories.map((category) => (
+                  <details key={category.id} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-sm font-medium text-primary-text [&::-webkit-details-marker]:hidden">
+                      {category.title}
+                      <LuChevronDown aria-hidden className="transition group-open:rotate-180" />
+                    </summary>
+                    <div className="grid gap-5 pb-5">
+                      {category.answers.map((answer) => (
+                        <div key={answer.id} className="grid gap-2">
+                          <p className="text-sm font-medium text-body-fg">{answer.question}</p>
+                          <BulletList items={answer.basis.map((item) => formatInsightText(item, timeZone))} />
+                        </div>
+                      ))}
+                    </div>
+                  </details>
                 ))}
               </div>
-            </Card>
-          ))}
+            </section>
+          ) : null}
           <LifeSectionPanel chart={chart} />
         </>
       ) : null}

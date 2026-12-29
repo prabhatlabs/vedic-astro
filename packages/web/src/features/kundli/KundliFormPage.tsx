@@ -99,8 +99,8 @@ export function KundliFormPage() {
             Your janam kundli, drawn from the birth moment
           </Heading>
           <Text variant="lead" className="mx-auto mt-5 max-w-2xl">
-            Enter the date, time, and place of birth. Vedic Astro calculates the sidereal chart first, then opens
-            panchang, vargas, dasha, and the life sections from that same kundli.
+            Enter the date, time, and place of birth. Vedic Astro calculates the sidereal chart first, then turns it
+            into simple answers about your life, with the full chart one tap away.
           </Text>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button type="button" size="lg" onClick={goTo("birth-form")}>
@@ -201,7 +201,7 @@ export function KundliFormPage() {
                 { icon: <LuSun />, content: "Birth panchang, lagna, avakhada, and nama-akshara" },
                 { icon: <LuScrollText />, content: "North and South Indian charts with D1, D9, D10, and other vargas" },
                 { icon: <LuClock />, content: "Vimshottari mahadasha, antardasha, and pratyantardasha" },
-                { icon: <LuSparkles />, content: "Career, marriage, business, future, horoscope, and a free report" },
+                { icon: <LuSparkles />, content: "Plain answers on love, career, home, health, and education, plus your horoscope" },
               ]}
             />
             <div className="mt-auto border-t border-secondary-border/80 pt-5">
@@ -234,8 +234,8 @@ export function KundliFormPage() {
           </Card>
           <Card align="center" title="3. Read each section" icon={<LuBookOpen />}>
             <Text variant="description">
-              Basic, charts, dasha, career, marriage, business, future, horoscope, and the free report all use the same
-              calculated kundli.
+              Your personality, life questions, horoscope, and technical details all come from the same calculated
+              kundli.
             </Text>
           </Card>
         </div>
@@ -259,9 +259,9 @@ export function KundliFormPage() {
               Moon nakshatra, dasha balance at birth, and the current mahadasha periods.
             </Text>
           </Card>
-          <Card align="center" title="Life sections" icon={<LuBriefcase />}>
+          <Card align="center" title="Life questions" icon={<LuBriefcase />}>
             <Text variant="description">
-              Career, marriage, business, future timing, and daily to yearly horoscope facts from the same chart.
+              Simple answers about relationships, work, home, wellbeing, and learning, with timing where it matters.
             </Text>
           </Card>
         </div>

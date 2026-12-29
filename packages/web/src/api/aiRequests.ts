@@ -15,7 +15,11 @@ export type PolishRequestBody = {
   options: PolishOptions;
 };
 
-export type AskRequestBody = InsightRequest & {
+export type ChatTurn = { question: string; answer: string };
+
+export type AskConversation = { context?: string; history?: ChatTurn[] };
+
+export type AskRequestBody = InsightRequest & AskConversation & {
   question: string;
 };
 
@@ -38,6 +42,17 @@ export function buildPolishRequest(document: InsightDocument, options: PolishOpt
   return { document, options: cleaned };
 }
 
-export function buildAskRequest(request: InsightRequest, question: string): AskRequestBody {
-  return { ...request, bundle: true, question: question.trim() };
+export function buildAskRequest(request: InsightRequest, question: string, conversation: AskConversation = {}): AskRequestBody {
+  const context = conversation.context?.trim().slice(0, 300);
+  const history = (conversation.history ?? []).slice(-4).map((turn) => ({
+    question: turn.question.slice(0, 500),
+    answer: turn.answer.slice(0, 2000),
+  }));
+  return {
+    ...request,
+    bundle: true,
+    question: question.trim(),
+    ...(context ? { context } : {}),
+    ...(history.length ? { history } : {}),
+  };
 }

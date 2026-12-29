@@ -5,6 +5,7 @@ import {
   generateKundliInsightBundle,
   polishInsightReport,
   type AiDeps,
+  type ChatTurn,
   type PolishLength,
   type PolishOptions,
   type PolishStyle,
@@ -62,8 +63,38 @@ function parsePolishOptions(value: unknown): PolishOptions {
   return options;
 }
 
+const MAX_HISTORY = 4;
+
+function invalid(message: string): never {
+  throw new InterpretError("INVALID_REQUEST", message);
+}
+
+function boundedText(value: unknown, field: string, max: number): string {
+  if (typeof value !== "string" || !value.trim() || value.trim().length > max) {
+    invalid(`${field} must be a string up to ${max} characters`);
+  }
+  return value.trim();
+}
+
+function parseConversation(body: Record<string, unknown>): { context?: string; history?: ChatTurn[] } {
+  const result: { context?: string; history?: ChatTurn[] } = {};
+  if (body.context !== undefined) result.context = boundedText(body.context, "context", 300);
+  if (body.history !== undefined) {
+    if (!Array.isArray(body.history) || body.history.length > MAX_HISTORY) invalid(`history must be a list of up to ${MAX_HISTORY} turns`);
+    result.history = body.history.map((turn: unknown) => {
+      if (!isRecord(turn)) invalid("history turns must be objects");
+      return { question: boundedText(turn.question, "history.question", 500), answer: boundedText(turn.answer, "history.answer", 2000) };
+    });
+  }
+  return result;
+}
+
 export function createAiController(ensureEngine: () => Promise<void>, options: ApiOptions = {}) {
   return {
+    status(c: Context<ApiEnv>) {
+      return c.json({ available: Boolean(c.env?.FREEAI_API_KEY?.trim()) });
+    },
+
     async polish(c: Context<ApiEnv>) {
       try {
         const body = await readJsonBody(c.req.raw);
@@ -92,6 +123,7 @@ export function createAiController(ensureEngine: () => Promise<void>, options: A
         if (!question || question.length > 500) {
           throw new InterpretError("MISSING_QUESTION", "question is required (up to 500 characters)");
         }
+        const conversation = parseConversation(body);
         const insightRequest = parseInsightRequest(body);
         const chart = calculateChart(insightRequest);
         const year =
@@ -111,7 +143,7 @@ export function createAiController(ensureEngine: () => Promise<void>, options: A
           bundle.dasha_phal,
           ...Object.values(bundle.horoscope),
         ];
-        const answer = await answerChartQuestion({ documents, question }, depsFromContext(c, options));
+        const answer = await answerChartQuestion({ documents, question, ...conversation }, depsFromContext(c, options));
         return c.json(answer);
       } catch (error) {
         const mapped = mapApiError(error, "AI question failed");
