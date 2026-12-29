@@ -32,6 +32,7 @@ import {
 import type { ProductPayload, ProductRequest } from "./facts.ts";
 import type { InterpretPayload } from "./payload.ts";
 import { InterpretError } from "./errors.ts";
+import { buildHoroscopeGuide, buildLifeGuide } from "./guide/index.ts";
 import { grahaProfile } from "./knowledge/grahas.ts";
 import { houseProfile, ordinal } from "./knowledge/houses.ts";
 import { nakshatraProfile } from "./knowledge/nakshatras.ts";
@@ -1384,8 +1385,16 @@ export function buildStructuredReport(request: ProductRequest, payload: ProductP
   const analysis = analyzeChart(chart);
 
   switch (product) {
-    case "kundli":
-      return kundliReport(context, analysis, "kundli");
+    case "kundli": {
+      const at = request.evaluation_utc ?? chart.dashas.evaluation_at;
+      const guide = buildLifeGuide(analysis, at, {
+        mangal: calculateMangalDosha(chart),
+        kaalSarp: calculateKaalSarp(chart),
+        sadeSati: calculateSadeSati(chart, at),
+        gemstones: gemstoneItems(analysis),
+      });
+      return { ...kundliReport(context, analysis, "kundli"), guide };
+    }
     case "life_report":
       return kundliReport(context, analysis, "life_report");
     case "brihat_kundli":
@@ -1403,8 +1412,12 @@ export function buildStructuredReport(request: ProductRequest, payload: ProductP
     case "dasha_phal":
       return dashaReport(context, analysis);
     case "gochar":
-    case "horoscope":
       return horoscopeReport(context, analysis);
+    case "horoscope":
+      return {
+        ...horoscopeReport(context, analysis),
+        guide: buildHoroscopeGuide(analysis, request.period ?? "daily", payload.facts.period_transits as PeriodTransitResult | undefined),
+      };
     case "gemstones":
       return gemstonesReport(context, analysis);
     case "baby_name":

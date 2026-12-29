@@ -113,4 +113,6 @@ export const PRODUCTS = [
 
 export const HOROSCOPE_PERIODS = ["daily", "weekly", "monthly", "yearly"] as const;
 export const MATCHING_GENDERS = ["male", "female"] as const;
-export const INSIGHT_SCHEMA_VERSION = "3.0.0";
+export const INSIGHT_SCHEMA_VERSION = "4.0.0";
+
+export const GUIDE_CATEGORY_IDS = ["family", "challenges", "career", "home", "health", "education"] as const;

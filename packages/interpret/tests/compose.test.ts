@@ -94,7 +94,7 @@ describe("deterministic structured reports", () => {
     expect(meta.served_model).toBeNull();
     expect(meta.requested_models).toEqual([]);
     expect(meta.prompt_version).toBe("4.0.0");
-    expect(meta.content_version).toBe("2.0.0");
+    expect(meta.content_version).toBe("3.0.0");
     expect(meta.cache_hit).toBe(false);
 
     const blob = JSON.stringify(report);

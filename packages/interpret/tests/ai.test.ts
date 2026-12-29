@@ -34,7 +34,7 @@ const ENV = { FREEAI_API_KEY: "test-key" };
 
 describe("optional AI polish (Phase 1 + 3)", () => {
   test("rewrites prose only and labels meta as llm", async () => {
-    const document = await generatedDocument("kundli");
+    const document = await generatedDocument("career");
     const polishedReport: InsightReport = structuredClone(document);
     polishedReport.summary = "A gentle summary in very simple words.";
     polishedReport.tldr.headline = "A short and simple version.";
@@ -56,7 +56,7 @@ describe("optional AI polish (Phase 1 + 3)", () => {
   });
 
   test("rejects fact drift in structured data fields", async () => {
-    const document = await generatedDocument("kundli");
+    const document = await generatedDocument("career");
     const drifted: InsightReport = structuredClone(document);
     const planets = drifted.sections.find((section) => section.kind === "planets");
     if (planets?.kind === "planets" && planets.items[0]) {
@@ -68,7 +68,7 @@ describe("optional AI polish (Phase 1 + 3)", () => {
   });
 
   test("rejects rewrites that introduce jargon in English mode", async () => {
-    const document = await generatedDocument("kundli");
+    const document = await generatedDocument("career");
     const bad: InsightReport = structuredClone(document);
     bad.summary = "The lagna lord decides everything here.";
     await expect(
@@ -77,7 +77,7 @@ describe("optional AI polish (Phase 1 + 3)", () => {
   });
 
   test("requires an API key from the environment", async () => {
-    const document = await generatedDocument("kundli");
+    const document = await generatedDocument("career");
     await expect(polishInsightReport(document, {}, { env: {}, fetchImpl: fakeFetch({}) })).rejects.toThrow(
       "FREEAI_API_KEY is required",
     );
@@ -151,7 +151,7 @@ describe("deterministic QA lint and AI review (Phase 0)", () => {
   });
 
   test("AI review returns deterministic plus model issues", async () => {
-    const document = await generatedDocument("kundli");
+    const document = await generatedDocument("career");
     const review = await reviewReportWithAi(document, {
       env: ENV,
       fetchImpl: fakeFetch({ issues: ["One possible contradiction in guidance"] }),

@@ -1,5 +1,11 @@
 import {
+  GUIDE_CATEGORY_IDS,
   INSIGHT_SCHEMA_VERSION,
+  type GuideAnswer,
+  type GuideCategory,
+  type GuideCategoryId,
+  type GuideTiming,
+  type InsightGuide,
   type InsightConfidence,
   type InsightDashaReading,
   type InsightDoshaReading,
@@ -271,6 +277,74 @@ function parseSection(value: unknown, index: number): InsightSection {
   }
 }
 
+function parseList<T>(value: unknown, field: string, parse: (item: Record<string, unknown>, field: string) => T): T[] {
+  if (!Array.isArray(value)) throw new InterpretError("INVALID_INSIGHT", `${field} must be an array`);
+  return value.map((item, index) => {
+    const path = `${field}[${index}]`;
+    if (!isRecord(item)) throw new InterpretError("INVALID_INSIGHT", `${path} must be an object`);
+    return parse(item, path);
+  });
+}
+
+function parseGuideEntry(item: Record<string, unknown>, field: string) {
+  return {
+    title: requireString(item.title, `${field}.title`),
+    ...(item.label === undefined ? {} : { label: requireString(item.label, `${field}.label`) }),
+    body: requireString(item.body, `${field}.body`),
+  };
+}
+
+function parseGuideTiming(item: Record<string, unknown>, field: string): GuideTiming {
+  const start = requireString(item.start, `${field}.start`);
+  const end = requireString(item.end, `${field}.end`);
+  if (!(Date.parse(start) <= Date.parse(end))) {
+    throw new InterpretError("INVALID_INSIGHT", `${field} must have a valid start and end`);
+  }
+  return { label: requireString(item.label, `${field}.label`), start, end };
+}
+
+function parseGuideAnswer(item: Record<string, unknown>, field: string): GuideAnswer {
+  return {
+    id: requireString(item.id, `${field}.id`),
+    question: requireString(item.question, `${field}.question`),
+    verdict: requireString(item.verdict, `${field}.verdict`),
+    paragraphs: requireNonEmptyStringArray(item.paragraphs, `${field}.paragraphs`),
+    items: parseList(item.items, `${field}.items`, parseGuideEntry),
+    timing: parseList(item.timing, `${field}.timing`, parseGuideTiming),
+    tips: requireStringArray(item.tips, `${field}.tips`),
+    basis: requireStringArray(item.basis, `${field}.basis`),
+  };
+}
+
+function parseGuideCategory(item: Record<string, unknown>, field: string): GuideCategory {
+  const id = requireString(item.id, `${field}.id`);
+  if (!(GUIDE_CATEGORY_IDS as readonly string[]).includes(id)) {
+    throw new InterpretError("INVALID_INSIGHT", `${field}.id is invalid`);
+  }
+  const answers = parseList(item.answers, `${field}.answers`, parseGuideAnswer);
+  if (answers.length === 0) throw new InterpretError("INVALID_INSIGHT", `${field}.answers must be non-empty`);
+  return {
+    id: id as GuideCategoryId,
+    title: requireString(item.title, `${field}.title`),
+    overview: requireString(item.overview, `${field}.overview`),
+    answers,
+  };
+}
+
+function parseGuide(value: unknown): InsightGuide {
+  if (!isRecord(value)) throw new InterpretError("INVALID_INSIGHT", "guide must be an object");
+  return {
+    headline: requireString(value.headline, "guide.headline"),
+    intro: requireString(value.intro, "guide.intro"),
+    readings: parseList(value.readings, "guide.readings", (item, field) => ({
+      id: requireString(item.id, `${field}.id`),
+      ...parseGuideEntry(item, field),
+    })),
+    categories: parseList(value.categories, "guide.categories", parseGuideCategory),
+    disclaimer: requireString(value.disclaimer, "guide.disclaimer"),
+  };
+}
+
 export function validateInsightReport(value: unknown, product: ProductId): InsightReport {
   if (!isRecord(value)) throw new InterpretError("INVALID_INSIGHT", "Insight report must be an object");
   if (value.schema_version !== INSIGHT_SCHEMA_VERSION) {
@@ -290,6 +364,7 @@ export function validateInsightReport(value: unknown, product: ProductId): Insig
     guidance: requireNonEmptyStringArray(value.guidance, "guidance"),
     cautions: requireNonEmptyStringArray(value.cautions, "cautions"),
     qualifications: requireNonEmptyStringArray(value.qualifications, "qualifications"),
+    ...(value.guide === undefined ? {} : { guide: parseGuide(value.guide) }),
   };
 }
 

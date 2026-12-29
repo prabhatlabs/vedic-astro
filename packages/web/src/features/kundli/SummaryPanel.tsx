@@ -1,63 +1,45 @@
 import { useState, type FormEvent } from "react";
-import type { InsightDocument, ProductId } from "@vedic-astro/shared";
+import type { GuideCategoryId } from "@vedic-astro/shared";
 import {
   LuBriefcase,
-  LuCircleAlert,
+  LuCompass,
+  LuGraduationCap,
   LuHeart,
-  LuHourglass,
+  LuHeartPulse,
+  LuHouse,
   LuMessageCircleQuestion,
-  LuOrbit,
-  LuScrollText,
-  LuSparkles,
-  LuStore,
   LuWandSparkles,
 } from "react-icons/lu";
 import { ApiError, fetchAiAnswer, fetchAiPolish } from "../../api/client.ts";
 import type { ChartAnswer, PolishLength, PolishStyle } from "../../api/aiRequests.ts";
 import { Badge } from "../../components/Badge.tsx";
-import { BulletList } from "../../components/BulletList.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Card } from "../../components/Card.tsx";
-import { Eyebrow } from "../../components/Eyebrow.tsx";
 import { Heading } from "../../components/Heading.tsx";
 import { Input } from "../../components/Input.tsx";
 import { SelectField } from "../../components/SelectField.tsx";
 import { Text } from "../../components/Text.tsx";
-import { formatInsightText } from "../../lib/insightFormat.ts";
+import { personalise } from "../../lib/guideFormat.ts";
 import { buildInsightRequest } from "../../request.ts";
-import { SUMMARY_CARD_TABS, moreDetailsTarget, moreDetailsTargetForLifeTab, type KundliTabId, type LifeTabId } from "./navigation.ts";
+import { GuideDisclaimer, GuidePending, ReadingGrid } from "./GuideCategoryPanel.tsx";
+import type { KundliTabId } from "./navigation.ts";
 import { useKundliSession } from "./session.tsx";
 
-type SummaryPanelProps = {
-  timeZone: string;
-  onNavigate: (tab: KundliTabId) => void;
-};
-
-const CARD_PRODUCT: Record<LifeTabId, ProductId> = {
-  career: "career",
-  marriage: "love",
-  business: "business",
-  future: "dasha_phal",
-  horoscope: "horoscope",
-};
-
-const CARD_ICON: Record<LifeTabId, typeof LuBriefcase> = {
+export const CATEGORY_ICON: Record<GuideCategoryId, typeof LuBriefcase> = {
+  family: LuHeart,
+  challenges: LuCompass,
   career: LuBriefcase,
-  marriage: LuHeart,
-  business: LuStore,
-  future: LuHourglass,
-  horoscope: LuOrbit,
+  home: LuHouse,
+  health: LuHeartPulse,
+  education: LuGraduationCap,
 };
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback;
 }
 
-export function SummaryPanel({ timeZone, onNavigate }: SummaryPanelProps) {
-  const { form, evaluation, getInsight, insightLoading } = useKundliSession();
-  const kundli = getInsight("kundli");
-
-  const [polished, setPolished] = useState<InsightDocument | null>(null);
+export function SummaryPanel({ onNavigate }: { onNavigate: (tab: KundliTabId) => void }) {
+  const { form, evaluation, insight: kundli, polished, setPolished } = useKundliSession();
   const [polishBusy, setPolishBusy] = useState(false);
   const [polishError, setPolishError] = useState<string | null>(null);
   const [style, setStyle] = useState<PolishStyle>("standard");
@@ -70,20 +52,8 @@ export function SummaryPanel({ timeZone, onNavigate }: SummaryPanelProps) {
   const [askBusy, setAskBusy] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
 
-  if (!kundli) {
-    return (
-      <Card title="Summary in simple words" icon={<LuSparkles />}>
-        <Text variant="body">
-          {insightLoading
-            ? "Preparing your plain-language summary..."
-            : "Your summary is being prepared. Please wait a moment or try the readings again."}
-        </Text>
-      </Card>
-    );
-  }
-
-  const display = polished ?? kundli;
-  const isAi = display.meta.generation_mode === "llm";
+  const guide = (polished ?? kundli)?.guide;
+  if (!kundli || !guide) return <GuidePending />;
 
   async function onPolish(event: FormEvent) {
     event.preventDefault();
@@ -98,7 +68,7 @@ export function SummaryPanel({ timeZone, onNavigate }: SummaryPanelProps) {
       });
       setPolished(doc);
     } catch (error) {
-      setPolishError(`${errorText(error, "The AI rewrite could not be prepared.")} Showing the standard summary.`);
+      setPolishError(`${errorText(error, "The AI rewrite could not be prepared.")} Showing the standard reading.`);
       setPolished(null);
     } finally {
       setPolishBusy(false);
@@ -128,57 +98,86 @@ export function SummaryPanel({ timeZone, onNavigate }: SummaryPanelProps) {
   }
 
   return (
-    <div className="grid gap-5">
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <Eyebrow variant="label" withOm>
-            Summary in simple words
-          </Eyebrow>
-          {isAi ? <Badge tone="accent">AI-written summary</Badge> : null}
-        </div>
+    <div className="grid gap-6">
+      <div className="mx-auto max-w-2xl text-center">
+        {polished ? <Badge tone="accent">AI-written reading</Badge> : null}
         <Heading as="h2" size="feature" className="mt-2">
-          {formatInsightText(display.tldr.headline, timeZone)}
+          {guide.headline}
         </Heading>
-        <Text className="mt-3 text-secondary-fg">{formatInsightText(display.summary, timeZone)}</Text>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {display.tldr.points.map((item) => (
-            <article
-              key={item.topic}
-              className="rounded-xl border border-secondary-border/80 bg-surface-alt-bg/70 px-4 py-3"
-            >
-              <Heading as="h3" size="sub" className="text-xl">
-                {formatInsightText(item.topic, timeZone)}
-              </Heading>
-              <Text variant="body" className="mt-2">
-                {formatInsightText(item.body, timeZone)}
-              </Text>
-            </article>
-          ))}
-        </div>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button type="button" onClick={() => onNavigate(moreDetailsTarget())}>
-            <LuScrollText />
-            More details
+        <Text variant="lead" className="mt-3">
+          {personalise(guide.intro, form.full_name)}
+        </Text>
+        {polished ? (
+          <Button type="button" variant="secondary" size="sm" className="mt-4" onClick={() => setPolished(null)}>
+            Back to standard reading
           </Button>
-          {polished ? (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setPolished(null);
-                setPolishError(null);
-              }}
-            >
-              Back to standard summary
+        ) : null}
+      </div>
+
+      <ReadingGrid readings={guide.readings} />
+
+      <Heading as="h2" size="feature" className="mt-4 text-center">
+        Answers to your life questions
+      </Heading>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {guide.categories.map((category) => {
+          const Icon = CATEGORY_ICON[category.id];
+          const first = category.answers[0];
+          return (
+            <Card key={category.id} title={category.title} icon={<Icon />}>
+              {first ? (
+                <div className="grid gap-1">
+                  <Text variant="emphasis">{first.question}</Text>
+                  <Text variant="body">{first.verdict}</Text>
+                </div>
+              ) : null}
+              <div className="mt-auto pt-4">
+                <Button type="button" variant="secondary" size="sm" onClick={() => onNavigate(category.id)}>
+                  {category.answers.length > 1 ? `See all ${category.answers.length} answers` : "Read the answer"}
+                </Button>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Card title="Have another question?" icon={<LuMessageCircleQuestion />}>
+        <form onSubmit={onAsk} className="grid gap-3">
+          <Input
+            aria-label="Your question"
+            placeholder="Ask in plain words, e.g. When is a good phase for work?"
+            value={question}
+            maxLength={500}
+            onChange={(event) => setQuestion(event.target.value)}
+          />
+          <div>
+            <Button type="submit" disabled={askBusy || !question.trim()}>
+              <LuMessageCircleQuestion />
+              {askBusy ? "Asking..." : "Ask"}
             </Button>
-          ) : null}
-        </div>
+          </div>
+        </form>
+        {askError ? (
+          <Text variant="body" className="mt-3">
+            {askError}
+          </Text>
+        ) : null}
+        {answer ? (
+          <div className="mt-4 grid gap-3">
+            <Text variant="body">{answer.answer}</Text>
+            {answer.grounded && answer.citations.length > 0 ? (
+              <Text variant="small">Based on: {answer.citations.join(", ")}</Text>
+            ) : (
+              <Text variant="small">Not indicated in the calculated readings provided.</Text>
+            )}
+            <Text variant="small">AI answer based on your reading.</Text>
+          </div>
+        ) : null}
       </Card>
 
       <Card title="Make it yours with AI" icon={<LuWandSparkles />}>
         <Text variant="body" className="mb-4">
-          The standard summary above is calculated from your chart. AI can only reword it — simpler, warmer, shorter, in another
-          language, or focused on one topic — and every number stays checked against the original.
+          AI can reword your reading in a simpler or warmer style, change its length, or translate it. The meaning stays the same.
         </Text>
         <form onSubmit={onPolish} className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-3">
@@ -233,79 +232,7 @@ export function SummaryPanel({ timeZone, onNavigate }: SummaryPanelProps) {
         </form>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        {SUMMARY_CARD_TABS.map(({ tab, label }) => {
-          const Icon = CARD_ICON[tab];
-          const doc = getInsight(CARD_PRODUCT[tab], tab === "horoscope" ? "daily" : undefined);
-          return (
-            <Card key={tab} title={label} icon={<Icon />}>
-              {doc ? (
-                <div className="grid gap-3">
-                  <Text variant="body" className="font-medium text-primary-text">
-                    {formatInsightText(doc.tldr.headline, timeZone)}
-                  </Text>
-                  {doc.tldr.points.slice(0, 2).map((item) => (
-                    <Text key={item.topic} variant="body">
-                      <span className="font-medium text-primary-text">{formatInsightText(item.topic, timeZone)}: </span>
-                      {formatInsightText(item.body, timeZone)}
-                    </Text>
-                  ))}
-                </div>
-              ) : (
-                <Text variant="body">{insightLoading ? "Preparing this summary..." : "This summary is being prepared."}</Text>
-              )}
-              <div className="mt-4">
-                <Button type="button" variant="secondary" onClick={() => onNavigate(moreDetailsTargetForLifeTab(tab))}>
-                  More details
-                </Button>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Simple guidance" icon={<LuSparkles />}>
-          <BulletList items={display.guidance.map((item) => formatInsightText(item, timeZone))} />
-        </Card>
-        <Card title="Things to handle gently" icon={<LuCircleAlert />}>
-          <BulletList items={display.cautions.map((item) => formatInsightText(item, timeZone))} />
-        </Card>
-      </div>
-
-      <Card title="Ask about your chart" icon={<LuMessageCircleQuestion />}>
-        <form onSubmit={onAsk} className="grid gap-3">
-          <Input
-            aria-label="Your question"
-            placeholder="Ask in plain words, e.g. When is a good phase for work?"
-            value={question}
-            maxLength={500}
-            onChange={(event) => setQuestion(event.target.value)}
-          />
-          <div>
-            <Button type="submit" disabled={askBusy || !question.trim()}>
-              <LuMessageCircleQuestion />
-              {askBusy ? "Asking..." : "Ask"}
-            </Button>
-          </div>
-        </form>
-        {askError ? (
-          <Text variant="body" className="mt-3">
-            {askError}
-          </Text>
-        ) : null}
-        {answer ? (
-          <div className="mt-4 grid gap-3">
-            <Text variant="body">{answer.answer}</Text>
-            {answer.grounded && answer.citations.length > 0 ? (
-              <Text variant="small">Based on: {answer.citations.join(", ")}</Text>
-            ) : (
-              <Text variant="small">Not indicated in the calculated readings provided.</Text>
-            )}
-            <Text variant="small">AI answer grounded in your calculated readings.</Text>
-          </div>
-        ) : null}
-      </Card>
+      <GuideDisclaimer text={guide.disclaimer} />
     </div>
   );
 }

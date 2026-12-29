@@ -2,6 +2,7 @@ export {
   AYANAMSAS,
   CLASSICAL_GRAHAS,
   GRAHAS,
+  GUIDE_CATEGORY_IDS,
   HOROSCOPE_PERIODS,
   HOUSE_METHODS,
   IMPLEMENTED_VARGAS,
@@ -76,7 +77,14 @@ export type {
 } from "./catalog.ts";
 
 export type {
+  GuideAnswer,
+  GuideCategory,
+  GuideCategoryId,
+  GuideItem,
+  GuideReading,
+  GuideTiming,
   HoroscopeInsightBundle,
+  InsightGuide,
   InsightBundle,
   InsightConfidence,
   InsightDashaReading,

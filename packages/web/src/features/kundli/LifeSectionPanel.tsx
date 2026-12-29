@@ -1,16 +1,12 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   HOROSCOPE_PERIODS,
   RASHIS,
   type ChartResult,
   type HoroscopePeriod,
-  type ProductId,
 } from "@vedic-astro/shared";
-import { LuBriefcase, LuChevronDown, LuChevronUp, LuHeart, LuHourglass, LuOrbit, LuStore } from "react-icons/lu";
-import { Button } from "../../components/Button.tsx";
+import { LuBriefcase, LuHeart, LuHourglass, LuOrbit, LuStore } from "react-icons/lu";
 import { Card } from "../../components/Card.tsx";
-import { Heading } from "../../components/Heading.tsx";
-import { Text } from "../../components/Text.tsx";
 import { DataTable } from "../../components/DataTable.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { IconBadge } from "../../components/IconBadge.tsx";
@@ -19,7 +15,6 @@ import { List } from "../../components/List.tsx";
 import { ListCard } from "../../components/ListCard.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { formatDateTime } from "../../lib/format.ts";
-import { formatInsightText } from "../../lib/insightFormat.ts";
 import { GRAHA_GLYPH, GRAHA_LABEL, RASHI_LABEL } from "../../lib/labels.ts";
 import {
   formatDashaFocus,
@@ -30,18 +25,8 @@ import {
   houseOccupants,
   upcomingMahadashas,
 } from "./chartFacts.ts";
-import { InsightReading } from "./InsightReading.tsx";
-import { useKundliSession } from "./session.tsx";
 
 export type LifeSectionId = "career" | "marriage" | "business" | "future" | "horoscope";
-
-const SECTION_PRODUCT: Record<LifeSectionId, ProductId> = {
-  career: "career",
-  marriage: "love",
-  business: "business",
-  future: "dasha_phal",
-  horoscope: "horoscope",
-};
 
 const SECTION_COPY: Record<LifeSectionId, { factsTitle: string; eyebrow: string; icon: typeof LuBriefcase }> = {
   career: {
@@ -206,73 +191,31 @@ function HoroscopeFacts({ chart, period }: { chart: ChartResult; period: Horosco
   );
 }
 
-export function LifeSectionPanel({ chart, section }: { chart: ChartResult; section: LifeSectionId }) {
-  const { getInsight, insightLoading } = useKundliSession();
+export function LifeSectionPanel({ chart }: { chart: ChartResult }) {
   const [period, setPeriod] = useState<HoroscopePeriod>("daily");
-  const [showDetails, setShowDetails] = useState(false);
-  const product = SECTION_PRODUCT[section];
-  const insightPeriod = section === "horoscope" ? period : undefined;
-  const copy = SECTION_COPY[section];
-  const SectionIcon = copy.icon;
-
-  const insight = getInsight(product, insightPeriod);
-  const timeZone = chart.birth_input.timezone;
+  const content: Record<LifeSectionId, ReactNode> = {
+    career: <CareerFacts chart={chart} />,
+    marriage: <MarriageFacts chart={chart} />,
+    business: <BusinessFacts chart={chart} />,
+    future: <FutureFacts chart={chart} />,
+    horoscope: (
+      <div className="grid gap-4">
+        <SegmentedControl label="Period" value={period} options={PERIOD_OPTIONS} onChange={setPeriod} />
+        <HoroscopeFacts chart={chart} period={period} />
+      </div>
+    ),
+  };
 
   return (
-    <div className="grid gap-5">
-      {section === "horoscope" ? (
-        <SegmentedControl label="Period" value={period} options={PERIOD_OPTIONS} onChange={setPeriod} />
-      ) : null}
-
-      <Card title={`${copy.eyebrow} in simple words`} icon={<SectionIcon />}>
-        {insight ? (
-          <div className="grid gap-4">
-            <Heading as="h3" size="sub">
-              {formatInsightText(insight.tldr.headline, timeZone)}
-            </Heading>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {insight.tldr.points.map((item) => (
-                <article
-                  key={item.topic}
-                  className="rounded-xl border border-secondary-border/80 bg-surface-alt-bg/70 px-4 py-3"
-                >
-                  <Heading as="h4" size="sub" className="text-xl">
-                    {formatInsightText(item.topic, timeZone)}
-                  </Heading>
-                  <Text variant="body" className="mt-2">
-                    {formatInsightText(item.body, timeZone)}
-                  </Text>
-                </article>
-              ))}
-            </div>
-            <div>
-              <Button type="button" variant="secondary" onClick={() => setShowDetails((value) => !value)}>
-                {showDetails ? <LuChevronUp /> : <LuChevronDown />}
-                {showDetails ? "Show less" : "More details"}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <Text variant="body">{insightLoading ? "Preparing this summary..." : "This summary is being prepared."}</Text>
-        )}
-      </Card>
-
-      <Card title={copy.factsTitle} icon={<SectionIcon />}>
-        {section === "career" ? <CareerFacts chart={chart} /> : null}
-        {section === "marriage" ? <MarriageFacts chart={chart} /> : null}
-        {section === "business" ? <BusinessFacts chart={chart} /> : null}
-        {section === "future" ? <FutureFacts chart={chart} /> : null}
-        {section === "horoscope" ? <HoroscopeFacts chart={chart} period={period} /> : null}
-      </Card>
-
-      {showDetails ? (
-        <InsightReading
-          insight={insight}
-          insightLoading={insightLoading}
-          timeZone={timeZone}
-          eyebrow={`${copy.eyebrow} — more details`}
-        />
-      ) : null}
-    </div>
+    <>
+      {(Object.keys(content) as LifeSectionId[]).map((section) => {
+        const { factsTitle, icon: Icon } = SECTION_COPY[section];
+        return (
+          <Card key={section} title={factsTitle} icon={<Icon />}>
+            {content[section]}
+          </Card>
+        );
+      })}
+    </>
   );
 }

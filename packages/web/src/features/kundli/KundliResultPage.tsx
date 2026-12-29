@@ -1,19 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import {
-  LuBriefcase,
-  LuCalendar,
-  LuClock,
-  LuHeart,
-  LuHourglass,
-  LuMapPin,
-  LuOrbit,
-  LuPlus,
-  LuScrollText,
-  LuSparkles,
-  LuStore,
-  LuSun,
-} from "react-icons/lu";
+import { LuCalendar, LuClock, LuMapPin, LuOrbit, LuPlus, LuScrollText, LuSparkles } from "react-icons/lu";
 import { Button } from "../../components/Button.tsx";
 import { Chip } from "../../components/Chip.tsx";
 import { ErrorBanner } from "../../components/ErrorBanner.tsx";
@@ -23,43 +10,32 @@ import { Ornament } from "../../components/Ornament.tsx";
 import { Spinner } from "../../components/Spinner.tsx";
 import { Tabs } from "../../components/Tabs.tsx";
 import { formatDate, formatLocalDateTime } from "../../lib/format.ts";
-import { BasicPanel } from "./BasicPanel.tsx";
-import { ChartsPanel } from "./ChartsPanel.tsx";
-import { DashaPanel } from "./DashaPanel.tsx";
-import { LifeSectionPanel, type LifeSectionId } from "./LifeSectionPanel.tsx";
-import { ReportPanel } from "./ReportPanel.tsx";
-import { SummaryPanel } from "./SummaryPanel.tsx";
-import { isLifeTabId, moreDetailsTarget, resolveKundliTab, type KundliTabId } from "./navigation.ts";
+import { GuideCategoryPanel } from "./GuideCategoryPanel.tsx";
+import { HoroscopePanel } from "./HoroscopePanel.tsx";
+import { KUNDLI_TAB_IDS, TAB_LABELS, isGuideTabId, resolveKundliTab, resolveTechnicalView, type KundliTabId } from "./navigation.ts";
 import { useKundliSession } from "./session.tsx";
-import { Badge } from "../../components/Badge.tsx";
+import { CATEGORY_ICON, SummaryPanel } from "./SummaryPanel.tsx";
+import { TechnicalPanel } from "./TechnicalPanel.tsx";
 
-const TABS = [
-  { id: "summary", label: "Summary", icon: <LuSparkles /> },
-  { id: "basic", label: "Birth basics", icon: <LuScrollText /> },
-  { id: "charts", label: "Charts", icon: <LuSun /> },
-  { id: "dasha", label: "Life phases", icon: <LuHourglass /> },
-  { id: "career", label: "Career", icon: <LuBriefcase /> },
-  { id: "marriage", label: "Marriage", icon: <LuHeart /> },
-  { id: "business", label: "Business", icon: <LuStore /> },
-  { id: "future", label: "Future", icon: <LuSparkles /> },
-  { id: "horoscope", label: "Horoscope", icon: <LuOrbit /> },
-  { id: "report", label: "More Details", icon: <LuScrollText /> },
-] as const;
+const ICONS = { about: LuSparkles, ...CATEGORY_ICON, horoscope: LuOrbit, technical: LuScrollText };
 
-type TabId = KundliTabId;
-
-function isLifeSection(tab: TabId): tab is LifeSectionId {
-  return isLifeTabId(tab);
-}
+const TABS = KUNDLI_TAB_IDS.map((id) => {
+  const Icon = ICONS[id];
+  return { id, label: TAB_LABELS[id], icon: <Icon /> };
+});
 
 export function KundliResultPage() {
-  const { form, chart, insight, insightError, insightLoading, loadInsights, reset } = useKundliSession();
+  const { form, chart, insightError, insightLoading, loadInsights, reset } = useKundliSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tabParam = params.get("tab");
-  const tab: TabId = resolveKundliTab(tabParam);
-  const goToTab = (next: TabId) => {
+  const tab = resolveKundliTab(tabParam);
+  const goToTab = (next: KundliTabId) => {
     setParams({ tab: next });
+  };
+  const jumpToTab = (next: KundliTabId) => {
+    goToTab(next);
+    window.scrollTo({ top: 0 });
   };
 
   useEffect(() => {
@@ -99,24 +75,18 @@ export function KundliResultPage() {
             <LuPlus />
             New Kundli
           </Button>
-          {tab !== "report" ? (
-            <Button type="button" variant="secondary" onClick={() => goToTab(moreDetailsTarget())}>
+          {tab !== "technical" ? (
+            <Button type="button" variant="secondary" onClick={() => goToTab("technical")}>
               <LuScrollText />
-              More details
+              Technical details
             </Button>
           ) : null}
         </div>
       </div>
 
-      <Tabs
-        tabs={[...TABS]}
-        value={tab}
-        onChange={(next) => {
-          setParams({ tab: next });
-        }}
-      />
+      <Tabs tabs={TABS} value={tab} onChange={goToTab} />
 
-      {insightLoading ? <Spinner label="Preparing readings for every section..." /> : null}
+      {insightLoading ? <Spinner label="Preparing your reading..." /> : null}
       {insightError ? (
         <div className="grid gap-3">
           <ErrorBanner title="The readings could not be prepared" message={insightError} />
@@ -134,15 +104,16 @@ export function KundliResultPage() {
         </div>
       ) : null}
 
-      {tab === "summary" ? (
-        <SummaryPanel timeZone={chart.birth_input.timezone} onNavigate={goToTab} />
-      ) : null}
-      {tab === "basic" ? <BasicPanel form={form} chart={chart} /> : null}
-      {tab === "charts" ? <ChartsPanel chart={chart} /> : null}
-      {tab === "dasha" ? <DashaPanel chart={chart} /> : null}
-      {isLifeSection(tab) ? <LifeSectionPanel chart={chart} section={tab} /> : null}
-      {tab === "report" ? (
-        <ReportPanel chart={chart} insight={insight} insightLoading={insightLoading} />
+      {tab === "about" ? <SummaryPanel onNavigate={jumpToTab} /> : null}
+      {isGuideTabId(tab) ? <GuideCategoryPanel key={tab} category={tab} timeZone={chart.birth_input.timezone} /> : null}
+      {tab === "horoscope" ? <HoroscopePanel /> : null}
+      {tab === "technical" ? (
+        <TechnicalPanel
+          form={form}
+          chart={chart}
+          view={resolveTechnicalView(params.get("view"), tabParam)}
+          onViewChange={(view) => setParams({ tab: "technical", view })}
+        />
       ) : null}
     </div>
   );

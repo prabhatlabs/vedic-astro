@@ -1,9 +1,9 @@
-import type { InsightDocument, InsightReport, InsightUsage } from "@vedic-astro/shared";
+import type { InsightDocument, InsightGuide, InsightReport, InsightUsage } from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
 import { completeInsightJson, resolveModelConfig, type ChatMessage, type FreeAIConfig } from "./freeai.ts";
 import { parseInsightJson, validateInsightReport } from "./insight.ts";
 import { SHARED_PARASHARI_PROMPT } from "./prompt.ts";
-import { assertNoFactDrift, collectNumbers, lintInsightReport, type ReportQaIssue } from "./qa.ts";
+import { assertNoFactDrift, collectGuideStrings, collectNumbers, lintInsightReport, type ReportQaIssue } from "./qa.ts";
 import { PROMPT_ID, PROMPT_VERSION } from "./versions.ts";
 
 export type AiFetchImpl = NonNullable<FreeAIConfig["fetchImpl"]>;
@@ -102,6 +102,101 @@ export function buildPolishMessages(report: InsightReport, options: PolishOption
   ];
 }
 
+/** The rewritable part of a guide; locked fields never leave the server. */
+function guideProse(guide: InsightGuide) {
+  return {
+    headline: guide.headline,
+    intro: guide.intro,
+    disclaimer: guide.disclaimer,
+    readings: guide.readings.map(({ title, body }) => ({ title, body })),
+    categories: guide.categories.map((category) => ({
+      title: category.title,
+      overview: category.overview,
+      answers: category.answers.map((item) => ({
+        question: item.question,
+        verdict: item.verdict,
+        paragraphs: item.paragraphs,
+        items: item.items.map(({ title, body }) => ({ title, body })),
+        timing: item.timing.map((entry) => entry.label),
+        tips: item.tips,
+      })),
+    })),
+  };
+}
+
+function mergeProse(shape: unknown, value: unknown): unknown {
+  if (Array.isArray(shape)) {
+    if (!Array.isArray(value) || value.length !== shape.length) {
+      throw new InterpretError("AI_FACT_DRIFT", "Guide structure changed");
+    }
+    return shape.map((item, index) => mergeProse(item, value[index]));
+  }
+  if (shape && typeof shape === "object") {
+    if (!value || typeof value !== "object") throw new InterpretError("AI_FACT_DRIFT", "Guide structure changed");
+    return Object.fromEntries(
+      Object.entries(shape).map(([key, item]) => [key, mergeProse(item, (value as Record<string, unknown>)[key])]),
+    );
+  }
+  if (typeof value !== "string" || !value.trim()) throw new InterpretError("INVALID_INSIGHT", "Guide text is missing");
+  return value.trim();
+}
+
+function buildGuidePolishMessages(guide: InsightGuide, options: PolishOptions): ChatMessage[] {
+  const language = options.language?.trim() || "en";
+  const instructions = [
+    "You are rewriting a finished plain-language life guide. Return JSON only, with exactly the same keys and the same number of entries in every list.",
+    "Speak directly to the reader as 'you'. Keep every meaning, verdict and tendency the same. Do not add predictions, numbers or dates.",
+    "Do not mention planets, zodiac signs, houses or astrology jargon. Keep gemstone names unchanged.",
+    "Keep health, children and money statements gentle and non-certain.",
+    `Style: ${STYLE_GUIDANCE[options.style ?? "standard"]}`,
+    `Length: ${LENGTH_GUIDANCE[options.length ?? "standard"]}`,
+    language === "en" ? "Language: plain everyday English." : `Language: translate all text into ${language}, except gemstone names.`,
+    options.focus?.trim()
+      ? `Focus: the reader cares about "${options.focus.trim()}". Mention it in the intro using only content already in the guide.`
+      : "No special focus.",
+  ];
+  return [
+    { role: "system", content: instructions.join("\n") },
+    { role: "user", content: JSON.stringify(guideProse(guide)) },
+  ];
+}
+
+function applyGuidePolish(original: InsightReport, guide: InsightGuide, content: string): InsightReport {
+  const prose = mergeProse(guideProse(guide), parseJsonObject(content, "FREEAI_INVALID_JSON")) as ReturnType<typeof guideProse>;
+  const allowed = collectNumbers(collectGuideStrings(guide));
+  for (const token of collectNumbers(prose)) {
+    if (!allowed.has(token)) throw new InterpretError("AI_FACT_DRIFT", `New number ${token} introduced by AI rewrite`);
+  }
+  const merged: InsightGuide = {
+    headline: prose.headline,
+    intro: prose.intro,
+    disclaimer: prose.disclaimer,
+    readings: guide.readings.map((item, i) => ({ ...item, ...prose.readings[i]! })),
+    categories: guide.categories.map((category, c) => {
+      const next = prose.categories[c]!;
+      return {
+        ...category,
+        title: next.title,
+        overview: next.overview,
+        answers: category.answers.map((item, i) => {
+          const text = next.answers[i]!;
+          return {
+            ...item,
+            ...text,
+            items: item.items.map((entry, j) => ({
+              ...entry,
+              ...text.items[j]!,
+              ...(item.id === "gemstones" ? { title: entry.title } : {}),
+            })),
+            timing: item.timing.map((entry, j) => ({ ...entry, label: text.timing[j]! })),
+          };
+        }),
+      };
+    }),
+  };
+  return validateInsightReport({ ...original, guide: merged }, original.product);
+}
+
 /**
  * Phase 1 + 3: optional AI polish of a deterministic report (style, length,
  * language, focus). Falls back are the caller's job: any thrown error means
@@ -115,13 +210,16 @@ export async function polishInsightReport(
 ): Promise<PolishedInsight> {
   const original = validateInsightReport(document, document.product);
   const config = configFromDeps(deps);
-  const result = await completeInsightJson(buildPolishMessages(original, options), config);
-  const polished = parseInsightJson(result.content, original.product);
+  const messages = original.guide ? buildGuidePolishMessages(original.guide, options) : buildPolishMessages(original, options);
+  const result = await completeInsightJson(messages, config);
+  const polished = original.guide
+    ? applyGuidePolish(original, original.guide, result.content)
+    : parseInsightJson(result.content, original.product);
   assertNoFactDrift(original, polished);
 
   const language = options.language?.trim() || "en";
   if (language === "en" || language.toLowerCase().startsWith("eng")) {
-    const issues = lintInsightReport(polished);
+    const issues = lintInsightReport(polished).filter((issue) => !original.guide || issue.field === "guide");
     if (issues.length > 0) {
       throw new InterpretError("AI_QA_FAILED", `AI rewrite failed QA: ${issues[0]?.message ?? "unknown issue"}`);
     }
@@ -144,6 +242,10 @@ export async function polishInsightReport(
   };
 }
 
+function monthYear(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
 function documentContextLines(document: InsightDocument): { lines: string[]; citations: Set<string> } {
   const lines: string[] = [];
   const citations = new Set<string>();
@@ -155,6 +257,29 @@ function documentContextLines(document: InsightDocument): { lines: string[]; cit
   for (const pointItem of report.tldr.points) {
     lines.push(`TL;DR ${pointItem.topic}: ${pointItem.body}`);
     citations.add(pointItem.topic);
+  }
+  if (report.guide) {
+    const guide = report.guide;
+    lines.push(`Guide: ${guide.headline}. ${guide.intro}`);
+    for (const item of guide.readings) {
+      lines.push(`${item.title}: ${item.body}`);
+      citations.add(item.title);
+    }
+    for (const category of guide.categories) {
+      lines.push(`${category.title}: ${category.overview}`);
+      citations.add(category.title);
+      for (const item of category.answers) {
+        const details = [
+          item.verdict,
+          ...item.paragraphs,
+          ...item.items.map((entry) => `${entry.title}${entry.label ? ` (${entry.label})` : ""}: ${entry.body}`),
+          ...item.timing.map((entry) => `${entry.label}: ${monthYear(entry.start)} to ${monthYear(entry.end)}.`),
+          item.tips.length ? `Tips: ${item.tips.join(" ")}` : "",
+        ];
+        lines.push(`Q: ${item.question} A: ${details.join(" ").trim()}`);
+        citations.add(item.question);
+      }
+    }
   }
   for (const section of report.sections) {
     citations.add(section.title);

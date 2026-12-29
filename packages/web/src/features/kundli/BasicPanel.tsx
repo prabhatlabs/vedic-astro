@@ -4,6 +4,7 @@ import { Card } from "../../components/Card.tsx";
 import { KeyValueGrid } from "../../components/KeyValueGrid.tsx";
 import { buildAvakhada, matchNamaAkshara, namaAksharaLabel } from "../../lib/avakhada.ts";
 import { formatDate, formatLocalDateTime, formatTime, titleCase } from "../../lib/format.ts";
+import { formatDashaBalance } from "../../lib/guideFormat.ts";
 import { GRAHA_LABEL, RASHI_LABEL } from "../../lib/labels.ts";
 import type { BirthForm } from "../../request.ts";
 
@@ -16,6 +17,8 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
   const local = formatLocalDateTime(chart.birth_input.local_datetime);
   const avakhada = buildAvakhada(chart);
   const namaAkshara = matchNamaAkshara(form.full_name, avakhada.name_syllable);
+  const { configuration, dashas } = chart;
+  const sun = chart.grahas.find((graha) => graha.graha === "Surya");
   const lagnaLord = chart.house_analysis.houses.find((house) => house.house === 1)?.rashi_lord;
 
   return (
@@ -81,6 +84,22 @@ export function BasicPanel({ form, chart }: BasicPanelProps) {
             { label: "Tatva", value: avakhada.tatva },
             { label: "Name syllable", value: avakhada.name_syllable },
             { label: "Nama-akshara", value: namaAksharaLabel(namaAkshara) },
+          ]}
+        />
+      </Card>
+      <Card title="Calculation details" icon={<LuScrollText />}>
+        <KeyValueGrid
+          columns={3}
+          items={[
+            { label: "Ayanamsa", value: `${titleCase(configuration.ayanamsa)} ${configuration.ayanamsa_value.toFixed(2)}°` },
+            { label: "Sun sign and star", value: sun ? `${RASHI_LABEL[sun.rashi]} / ${sun.nakshatra}` : "—" },
+            { label: "Dasha system", value: "Vimshottari (360-day year)" },
+            {
+              label: "Dasha balance at birth",
+              value: `${GRAHA_LABEL[dashas.balance_at_birth.lord]} ${formatDashaBalance(dashas.balance_at_birth.days)}`,
+            },
+            { label: "House system", value: titleCase(configuration.house_method) },
+            { label: "Nodes", value: titleCase(configuration.node_mode) },
           ]}
         />
       </Card>

@@ -22,6 +22,8 @@ type KundliSessionValue = {
   evaluation: EvaluationInput | null;
   insights: InsightBundle | null;
   insight: InsightDocument | null;
+  polished: InsightDocument | null;
+  setPolished: (doc: InsightDocument | null) => void;
   chartError: string | null;
   insightError: string | null;
   generating: boolean;
@@ -60,6 +62,7 @@ export function KundliSessionProvider({ children }: { children: ReactNode }) {
   const [chart, setChart] = useState<ChartResult | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationInput | null>(null);
   const [insights, setInsights] = useState<InsightBundle | null>(null);
+  const [polish, setPolish] = useState<{ source: InsightDocument; doc: InsightDocument } | null>(null);
   const [chartError, setChartError] = useState<string | null>(null);
   const [insightError, setInsightError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -73,6 +76,8 @@ export function KundliSessionProvider({ children }: { children: ReactNode }) {
       evaluation,
       insights,
       insight: insights?.kundli ?? null,
+      polished: polish && polish.source === insights?.kundli ? polish.doc : null,
+      setPolished: (doc) => setPolish(doc && insights ? { source: insights.kundli, doc } : null),
       chartError,
       insightError,
       generating,
@@ -137,7 +142,7 @@ export function KundliSessionProvider({ children }: { children: ReactNode }) {
         insightLock.current = false;
       },
     }),
-    [chart, chartError, evaluation, form, generating, insightError, insightLoading, insights],
+    [chart, chartError, evaluation, form, generating, insightError, insightLoading, insights, polish],
   );
 
   return <KundliSessionContext.Provider value={value}>{children}</KundliSessionContext.Provider>;

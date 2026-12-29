@@ -39,7 +39,7 @@ Return one JSON object only. No Markdown fence. No extra keys.
 
 \`\`\`json
 {
-  "schema_version": "3.0.0",
+  "schema_version": "4.0.0",
   "title": "Short title",
   "summary": "Usable overview in plain English",
   "tldr": {

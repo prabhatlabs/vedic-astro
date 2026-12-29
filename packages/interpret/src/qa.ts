@@ -1,4 +1,4 @@
-import type { InsightReport, InsightSection } from "@vedic-astro/shared";
+import type { InsightGuide, InsightReport, InsightSection } from "@vedic-astro/shared";
 import { InterpretError } from "./errors.ts";
 
 export type ReportQaIssue = {
@@ -41,6 +41,39 @@ export function collectProseStrings(report: InsightReport): string[] {
   return out.filter((text) => text.trim().length > 0);
 }
 
+const GUIDE_TERMS =
+  /\b(sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu|planets?|planetary|zodiac|horoscope chart|birth chart|transits?|doshas?|yogas?|dasa|tithi|karana|navamsa|benefics?|malefics?|lord|sade sati|manglik|aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces|D\d{1,2})\b/i;
+
+/** Guide prose a reader sees. Source labels, timing and technical basis are excluded. */
+export function collectGuideStrings(guide: InsightGuide): string[] {
+  return [
+    guide.headline,
+    guide.intro,
+    guide.disclaimer,
+    ...guide.readings.flatMap((item) => [item.title, item.body]),
+    ...guide.categories.flatMap((category) => [
+      category.title,
+      category.overview,
+      ...category.answers.flatMap((item) => [
+        item.question,
+        item.verdict,
+        ...item.paragraphs,
+        ...item.items.flatMap((entry) => [entry.title, entry.body]),
+        ...item.timing.map((entry) => entry.label),
+        ...item.tips,
+      ]),
+    ]),
+  ];
+}
+
+export function findGuideJargon(text: string): string | null {
+  for (const pattern of [GUIDE_TERMS, SANSKRIT_GRAHAS, SANSKRIT_RASHIS, JARGON, HOUSE_NUMBER, ISO_DATE, HUMAN_DATE, DEGREE]) {
+    const match = pattern.exec(text);
+    if (match) return match[0];
+  }
+  return null;
+}
+
 /** Deterministic QA (Phase 0): plain-language and completeness checks. */
 export function lintInsightReport(report: InsightReport): ReportQaIssue[] {
   const issues: ReportQaIssue[] = [];
@@ -78,6 +111,10 @@ export function lintInsightReport(report: InsightReport): ReportQaIssue[] {
     else if (HOUSE_NUMBER.test(text)) issues.push({ field: "prose", message: `House number in prose: ${text.slice(0, 80)}` });
     else if (ISO_DATE.test(text) || HUMAN_DATE.test(text)) issues.push({ field: "prose", message: `Calendar date in prose: ${text.slice(0, 80)}` });
     else if (DEGREE.test(text)) issues.push({ field: "prose", message: `Degree value in prose: ${text.slice(0, 80)}` });
+  }
+  for (const text of report.guide ? collectGuideStrings(report.guide) : []) {
+    const term = findGuideJargon(text);
+    if (term) issues.push({ field: "guide", message: `Technical term "${term}" in guide: ${text.slice(0, 80)}` });
   }
   return issues;
 }
@@ -168,6 +205,24 @@ function assertSectionDataUnchanged(original: InsightSection, polished: InsightS
   }
 }
 
+function guideFacts(guide: InsightGuide | undefined) {
+  if (!guide) return null;
+  return {
+    readings: guide.readings.map((item) => [item.id, item.label]),
+    categories: guide.categories.map((category) => [
+      category.id,
+      category.answers.map((item) => [
+        item.id,
+        item.paragraphs.length,
+        item.tips.length,
+        item.items.map((entry) => [entry.label, item.id === "gemstones" ? entry.title : null]),
+        item.timing.map((entry) => [entry.start, entry.end]),
+        item.basis,
+      ]),
+    ]),
+  };
+}
+
 /**
  * Guard against AI fact drift: structured data fields must be identical and
  * every number in the polished report must already exist in the original.
@@ -180,6 +235,7 @@ export function assertNoFactDrift(original: InsightReport, polished: InsightRepo
     if (!next) return drift("Section missing");
     assertSectionDataUnchanged(section, next);
   });
+  if (!sameJson(guideFacts(original.guide), guideFacts(polished.guide))) drift("Guide data changed");
   const originalNumbers = collectNumbers(original);
   for (const token of collectNumbers(polished)) {
     if (!originalNumbers.has(token)) drift(`New number ${token} introduced by AI rewrite`);

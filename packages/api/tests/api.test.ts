@@ -358,8 +358,8 @@ describe("optional AI endpoints", () => {
     return async (_input: string | URL | Request, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> };
       const user = body.messages[1]?.content ?? "";
-      const report = JSON.parse(user.slice(user.indexOf("\n\n") + 2)) as Record<string, unknown>;
-      report.summary = "A gentle simple summary from AI.";
+      const report = JSON.parse(user) as Record<string, unknown>;
+      report.intro = "A gentle simple summary from AI.";
       return new Response(
         JSON.stringify({
           id: "chatcmpl-test",
@@ -390,8 +390,8 @@ describe("optional AI endpoints", () => {
       { FREEAI_API_KEY: "test-key" },
     );
     expect(response.status).toBe(200);
-    const polished = (await response.json()) as InsightDocumentBody & { meta: { generation_mode: string; served_model: string | null } };
-    expect(polished.summary).toBe("A gentle simple summary from AI.");
+    const polished = (await response.json()) as InsightDocumentBody & { guide: { intro: string }; meta: { generation_mode: string; served_model: string | null } };
+    expect(polished.guide.intro).toBe("A gentle simple summary from AI.");
     expect(polished.meta.generation_mode).toBe("llm");
     expect(polished.meta.served_model).toBe("test-model");
   });

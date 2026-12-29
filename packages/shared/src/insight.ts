@@ -1,6 +1,6 @@
 import type { CalculationRequest } from "./chart.ts";
 import type { HoroscopePeriod, MatchingGender } from "./catalog.ts";
-import type { PRODUCTS } from "./constants.ts";
+import type { GUIDE_CATEGORY_IDS, PRODUCTS } from "./constants.ts";
 import { INSIGHT_SCHEMA_VERSION } from "./constants.ts";
 
 export type ProductId = (typeof PRODUCTS)[number];
@@ -107,6 +107,58 @@ export type InsightSection =
   | { id: string; kind: "subsections"; title: string; items: InsightSubsection[] }
   | { id: string; kind: "facts"; title: string; items: InsightFact[] };
 
+export type GuideCategoryId = (typeof GUIDE_CATEGORY_IDS)[number];
+
+/** A short plain-language reading (personality trait or horoscope topic). */
+export type GuideReading = {
+  id: string;
+  title: string;
+  /** Optional source label, e.g. "Based on your birth star (Jyeshtha)". */
+  label?: string;
+  body: string;
+};
+
+/** A named entry inside an answer; `label` may carry a familiar traditional name. */
+export type GuideItem = {
+  title: string;
+  label?: string;
+  body: string;
+};
+
+export type GuideTiming = {
+  label: string;
+  start: string;
+  end: string;
+};
+
+export type GuideAnswer = {
+  id: string;
+  question: string;
+  verdict: string;
+  paragraphs: string[];
+  items: GuideItem[];
+  timing: GuideTiming[];
+  tips: string[];
+  /** Technical reasoning, shown only in the technical view. */
+  basis: string[];
+};
+
+export type GuideCategory = {
+  id: GuideCategoryId;
+  title: string;
+  overview: string;
+  answers: GuideAnswer[];
+};
+
+/** Plain-language guide for non-specialist readers. */
+export type InsightGuide = {
+  headline: string;
+  intro: string;
+  readings: GuideReading[];
+  categories: GuideCategory[];
+  disclaimer: string;
+};
+
 export type InsightReport = {
   schema_version: typeof INSIGHT_SCHEMA_VERSION;
   product: ProductId;
@@ -118,6 +170,7 @@ export type InsightReport = {
   guidance: string[];
   cautions: string[];
   qualifications: string[];
+  guide?: InsightGuide;
 };
 
 export type InsightUsage = {

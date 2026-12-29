@@ -184,7 +184,7 @@ describe("web insight cache", () => {
     storage.setItem(key, JSON.stringify(envelope));
     expect(readCachedInsight<InsightDocument>(REQUEST, storage, now + 1000)).toBeNull();
     expect(storage.length).toBe(0);
-    expect(INSIGHT_SCHEMA_VERSION).toBe("3.0.0");
+    expect(INSIGHT_SCHEMA_VERSION).toBe("4.0.0");
   });
 
   test("ignores unavailable storage and clears cached entries", () => {

@@ -68,7 +68,7 @@ describe("interpret CLI", () => {
     );
     expect(reportFile).toBeString();
     const report = await Bun.file(join(dir, reportFile!)).json();
-    expect(report.schema_version).toBe("3.0.0");
+    expect(report.schema_version).toBe("4.0.0");
     expect(report.tldr.points.length).toBeGreaterThan(0);
     expect(report.sources.length).toBeGreaterThan(0);
     expect(report.product).toBe("kundli");

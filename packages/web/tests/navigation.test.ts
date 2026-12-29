@@ -2,49 +2,36 @@ import { describe, expect, test } from "bun:test";
 import {
   DEFAULT_KUNDLI_TAB,
   KUNDLI_TAB_IDS,
-  MORE_DETAILS_TAB,
-  SUMMARY_CARD_TABS,
+  isGuideTabId,
   isKundliTabId,
-  isLifeTabId,
-  moreDetailsTarget,
-  moreDetailsTargetForLifeTab,
   resolveKundliTab,
+  resolveTechnicalView,
 } from "../src/features/kundli/navigation.ts";
 
 describe("kundli navigation", () => {
-  test("summary is the default tab for missing or invalid params", () => {
-    expect(DEFAULT_KUNDLI_TAB).toBe("summary");
-    expect(resolveKundliTab(null)).toBe("summary");
-    expect(resolveKundliTab(undefined)).toBe("summary");
-    expect(resolveKundliTab("")).toBe("summary");
-    expect(resolveKundliTab("nonsense")).toBe("summary");
-    expect(resolveKundliTab("basic")).toBe("basic");
-    expect(resolveKundliTab("report")).toBe("report");
+  test("about is the default tab for missing or invalid params", () => {
+    expect(DEFAULT_KUNDLI_TAB).toBe("about");
+    for (const value of [null, undefined, "", "nonsense", "toString"]) expect(resolveKundliTab(value)).toBe("about");
   });
 
-  test("recognises every tab id and the life sections", () => {
+  test("recognises every tab and the guide categories", () => {
     for (const tab of KUNDLI_TAB_IDS) {
       expect(isKundliTabId(tab)).toBe(true);
+      expect(resolveKundliTab(tab)).toBe(tab);
     }
-    expect(isKundliTabId("free-report")).toBe(false);
-    expect(isLifeTabId("career")).toBe(true);
-    expect(isLifeTabId("horoscope")).toBe(true);
-    expect(isLifeTabId("summary")).toBe(false);
-    expect(isLifeTabId("report")).toBe(false);
+    expect(isGuideTabId("career")).toBe(true);
+    expect(isGuideTabId("horoscope")).toBe(false);
+    expect(isGuideTabId("technical")).toBe(false);
   });
 
-  test("more-details actions resolve to the detailed views", () => {
-    expect(MORE_DETAILS_TAB).toBe("report");
-    expect(moreDetailsTarget()).toBe("report");
-    expect(SUMMARY_CARD_TABS.map((card) => card.tab)).toEqual([
-      "career",
-      "marriage",
-      "business",
-      "future",
-      "horoscope",
-    ]);
-    for (const card of SUMMARY_CARD_TABS) {
-      expect(moreDetailsTargetForLifeTab(card.tab)).toBe(card.tab);
-    }
+  test("maps old tab links", () => {
+    expect(resolveKundliTab("summary")).toBe("about");
+    expect(resolveKundliTab("marriage")).toBe("family");
+    expect(resolveKundliTab("business")).toBe("career");
+    expect(resolveKundliTab("charts")).toBe("technical");
+    expect(resolveTechnicalView(null, "charts")).toBe("charts");
+    expect(resolveTechnicalView(null, "report")).toBe("reading");
+    expect(resolveTechnicalView("topics", "technical")).toBe("topics");
+    expect(resolveTechnicalView("bad", "technical")).toBe("profile");
   });
 });

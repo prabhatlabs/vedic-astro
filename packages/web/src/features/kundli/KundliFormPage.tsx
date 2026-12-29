@@ -78,7 +78,7 @@ export function KundliFormPage() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     const ok = await generate(form);
-    if (ok) navigate("/kundli?tab=basic");
+    if (ok) navigate("/kundli?tab=about");
   }
 
   function goTo(id: string) {
