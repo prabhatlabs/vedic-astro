@@ -117,7 +117,11 @@ export function ForExperts() {
 export function Faq() {
   return (
     <section id="faq" className="grid scroll-mt-28 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-14">
-      <LandingHeading eyebrow="FAQ" title="Before you begin" />
+      <LandingHeading
+        eyebrow="FAQ"
+        title="Before you begin"
+        description="Quick answers about what it costs, what you need to get started and how to make sense of your reading."
+      />
       <div className={`${SHEET_CLASS} divide-y divide-secondary-border/70 px-5 sm:px-8`}>
         {FAQS.map((item) => (
           <details key={item.question} className="group">

@@ -33,8 +33,8 @@ export function KundliFormPage() {
               </li>
             ))}
           </ul>
-          <div aria-hidden className="ml-6 mt-8 hidden h-[17.5rem] w-[17.5rem] lg:block">
-            <div className="w-[26rem] origin-top-left scale-[0.67]">
+          <div aria-hidden className="mt-10 hidden w-full lg:flex justify-center">
+            <div className="w-104 origin-top-left scale-[0.67]">
               <KundliHeroArt />
             </div>
           </div>

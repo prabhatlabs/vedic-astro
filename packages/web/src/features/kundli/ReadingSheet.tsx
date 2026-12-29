@@ -34,44 +34,22 @@ export function SectionHeading({ eyebrow, title, description, action }: { eyebro
 }
 
 /** Maroon feature card in the style of the homepage artwork. */
-type FeatureCardProps = { eyebrow: string; title: string; children: ReactNode; className?: string; wheel?: boolean };
+type FeatureCardProps = { eyebrow: string; title: string; children: ReactNode; className?: string };
 
-export function FeatureCard({ eyebrow, title, children, className = "", wheel = false }: FeatureCardProps) {
-  if (wheel) {
-    return (
-      <section className={`rounded-[1.35rem] border border-accent bg-primary-bg p-2 shadow-card-back ${className}`}>
-        <div className="relative overflow-hidden rounded-2xl border border-accent-soft/40 px-5 pb-36 pt-7 sm:min-h-72 sm:px-9 sm:py-12">
-          <ZodiacWheel
-            om
-            inner={0.55}
-            iconSize={0.2}
-            className="absolute -bottom-20 -right-20 w-72 text-accent opacity-40 sm:-bottom-24 sm:-right-16 sm:w-96"
-          />
-          <div className="relative sm:max-w-[62%]">
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-soft">{eyebrow}</p>
-            <h2 className="mt-3 text-4xl leading-[1.05] text-primary-fg sm:text-5xl">{title}</h2>
-            <div className="mt-4 text-[0.95rem] leading-7 text-primary-fg/85">{children}</div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
+export function FeatureCard({ eyebrow, title, children, className = "" }: FeatureCardProps) {
   return (
     <section className={`rounded-[1.35rem] border border-accent bg-primary-bg p-2 shadow-card-back ${className}`}>
-      <div className="relative h-full overflow-hidden rounded-2xl border border-accent-soft/40 px-5 py-7 sm:px-9 sm:py-9">
-        <svg viewBox="-100 -100 200 200" aria-hidden className="animate-mandala pointer-events-none absolute -right-16 -top-16 h-64 w-64 fill-none stroke-accent opacity-20">
-          <circle r="96" strokeWidth="0.8" />
-          <circle r="70" strokeWidth="0.8" />
-          <circle r="40" strokeWidth="0.8" />
-          {Array.from({ length: 12 }, (_, i) => (
-            <line key={i} x1="40" x2="96" strokeWidth="0.8" transform={`rotate(${i * 30})`} />
-          ))}
-        </svg>
-        <div className="relative">
+      <div className="relative overflow-hidden rounded-2xl border border-accent-soft/40 px-5 pb-36 pt-7 sm:min-h-72 sm:px-9 sm:py-12">
+        <ZodiacWheel
+          om
+          inner={0.55}
+          iconSize={0.2}
+          className="absolute -bottom-20 -right-20 w-72 text-accent opacity-40 sm:-bottom-24 sm:-right-16 sm:w-96"
+        />
+        <div className="relative sm:max-w-[62%]">
           <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-soft">{eyebrow}</p>
-          <h2 className="mt-3 max-w-xl text-4xl leading-[1.05] text-primary-fg sm:text-5xl">{title}</h2>
-          <div className="mt-4 max-w-[62ch] text-[0.95rem] leading-7 text-primary-fg/85">{children}</div>
+          <h2 className="mt-3 text-4xl leading-[1.05] text-primary-fg sm:text-5xl">{title}</h2>
+          <div className="mt-4 text-[0.95rem] leading-7 text-primary-fg/85">{children}</div>
         </div>
       </div>
     </section>

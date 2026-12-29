@@ -3,7 +3,7 @@ import { HOROSCOPE_PERIODS, type ChartResult, type HoroscopePeriod, type Product
 import { LuChevronDown } from "react-icons/lu";
 import { BulletList } from "../../components/BulletList.tsx";
 import { SelectField } from "../../components/SelectField.tsx";
-import { Tabs } from "../../components/Tabs.tsx";
+import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { titleCase } from "../../lib/format.ts";
 import { formatInsightText } from "../../lib/insightFormat.ts";
 import type { BirthForm } from "../../request.ts";
@@ -16,12 +16,12 @@ import type { TechnicalViewId } from "./navigation.ts";
 import { SHEET_CLASS, SectionHeading } from "./ReadingSheet.tsx";
 import { useKundliSession } from "./session.tsx";
 
-const VIEWS: Array<{ id: TechnicalViewId; label: string }> = [
-  { id: "profile", label: "Birth profile" },
-  { id: "charts", label: "Charts" },
-  { id: "dashas", label: "Dashas" },
-  { id: "topics", label: "Topic facts" },
-  { id: "reading", label: "Full reading" },
+const VIEWS: Array<{ value: TechnicalViewId; label: string }> = [
+  { value: "profile", label: "Birth profile" },
+  { value: "charts", label: "Charts" },
+  { value: "dashas", label: "Dashas" },
+  { value: "topics", label: "Topic facts" },
+  { value: "reading", label: "Full reading" },
 ];
 
 const REPORTS: Array<{ value: string; label: string; product: ProductId; period?: HoroscopePeriod }> = [
@@ -49,7 +49,7 @@ export function TechnicalPanel({ form, chart, view, onViewChange }: TechnicalPan
   return (
     <div className="grid min-w-0 gap-5">
       <SectionHeading eyebrow="For experts" title="Technical details" />
-      <Tabs tabs={VIEWS} value={view} onChange={onViewChange} />
+      <SegmentedControl ariaLabel="Technical views" options={VIEWS} value={view} onChange={onViewChange} />
       {view === "profile" ? <BasicPanel form={form} chart={chart} /> : null}
       {view === "charts" ? <ChartsPanel chart={chart} /> : null}
       {view === "dashas" ? <DashaPanel chart={chart} /> : null}

@@ -1,14 +1,12 @@
-import type { GuideAnswer, GuideCategoryId } from "@vedic-astro/shared";
+import type { GuideAnswer, GuideCategoryId, InsightGuide } from "@vedic-astro/shared";
 
 export const HERO_FACTS = ["Free to use", "No sign-up", "15 life questions"];
 
 export const SAMPLE_NAME = "Ananya";
 export const SAMPLE_TIME_ZONE = "Asia/Kolkata";
 
-type SampleReading = { title: string; label?: string; body: string };
-
 export type SampleTab =
-  | { id: string; label: string; kind: "overview"; eyebrow: string; headline: string; intro: string; readings: SampleReading[] }
+  | { id: string; label: string; kind: "about" | "horoscope"; guide: InsightGuide }
   | { id: string; label: string; kind: "answer"; answer: GuideAnswer };
 
 // Excerpts generated once by the report engine for a fictional birth (12 Mar 1996, 08:20, Pune).
@@ -16,22 +14,25 @@ export const SAMPLE_TABS: SampleTab[] = [
   {
     id: "about",
     label: "About you",
-    kind: "overview",
-    eyebrow: "About you",
-    headline: "A gentle dreamer",
-    intro: "Ananya, you are compassionate and imaginative. At heart you tend to be wise and optimistic.",
-    readings: [
-      {
-        title: "Your basic nature",
-        label: "Based on your birth weekday (Tuesday)",
-        body: "You are energetic, brave and ready to act while others are still thinking. Competition brings out your best. Your temper can rise quickly, but it usually cools just as fast.",
-      },
-      {
-        title: "Your principles",
-        label: "Based on your lunar day (Saptami)",
-        body: "You believe in openness and keeping life moving. You treat people from different walks of life with respect.",
-      },
-    ],
+    kind: "about",
+    guide: {
+      categories: [],
+      disclaimer: "",
+      headline: "A gentle dreamer",
+      intro: "You are compassionate and imaginative. At heart you tend to be wise and optimistic.",
+      readings: [
+        {
+          id: "nature", title: "Your basic nature",
+          label: "Based on your birth weekday (Tuesday)",
+          body: "You are energetic, brave and ready to act while others are still thinking. Competition brings out your best. Your temper can rise quickly, but it usually cools just as fast.",
+        },
+        {
+          id: "principles", title: "Your principles",
+          label: "Based on your lunar day (Saptami)",
+          body: "You believe in openness and keeping life moving. You treat people from different walks of life with respect.",
+        },
+      ],
+    },
   },
   {
     id: "career",
@@ -73,15 +74,19 @@ export const SAMPLE_TABS: SampleTab[] = [
   {
     id: "horoscope",
     label: "Horoscope",
-    kind: "overview",
-    eyebrow: "Daily outlook",
-    headline: "A bright, supportive day ahead",
-    intro: "Today, the focus is on work and responsibilities.",
-    readings: [
-      { title: "Work", body: "Work moves at an even pace. Focus on finishing what is already on your plate." },
-      { title: "Money", body: "Conditions favour income and sensible gains. It is a good time to plan savings." },
-      { title: "Love and family", body: "Warmth comes easily in relationships. Make time for the people you care about." },
-    ],
+    kind: "horoscope",
+    guide: {
+      categories: [],
+      disclaimer: "",
+      headline: "A bright, supportive day ahead",
+      intro: "Today, the focus is on work and responsibilities.",
+      readings: [
+        { id: "work", title: "Work", body: "Work moves at an even pace. Focus on finishing what is already on your plate." },
+        { id: "money", title: "Money", body: "Conditions favour income and sensible gains. It is a good time to plan savings." },
+        { id: "love", title: "Love and family", body: "Warmth comes easily in relationships. Make time for the people you care about." },
+        { id: "health", title: "Wellbeing", body: "Keep a regular routine and your energy should stay even." },
+      ],
+    },
   },
 ];
 

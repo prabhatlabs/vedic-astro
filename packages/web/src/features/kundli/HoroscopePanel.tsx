@@ -19,7 +19,8 @@ const ICONS: Record<string, typeof LuBriefcase> = {
 type HoroscopePanelProps = {
   guide: InsightGuide | undefined;
   period: HoroscopePeriod;
-  onPeriodChange: (period: HoroscopePeriod) => void;
+  /** Omit to hide the period switch and render a preview. */
+  onPeriodChange?: (period: HoroscopePeriod) => void;
   onAsk?: () => void;
 };
 
@@ -30,7 +31,9 @@ export function HoroscopePanel({ guide, period, onPeriodChange, onAsk }: Horosco
 
   return (
     <>
-      <SectionHeading eyebrow="Your outlook" title="Horoscope" action={<SegmentedControl value={period} options={OPTIONS} onChange={onPeriodChange} />} />
+      {onPeriodChange ? (
+        <SectionHeading eyebrow="Your outlook" title="Horoscope" action={<SegmentedControl value={period} options={OPTIONS} onChange={onPeriodChange} />} />
+      ) : null}
       <FeatureCard eyebrow={`${titleCase(period)} outlook`} title={guide.headline}>
         {guide.intro}
       </FeatureCard>
@@ -52,7 +55,7 @@ export function HoroscopePanel({ guide, period, onPeriodChange, onAsk }: Horosco
         })}
       </div>
       {onAsk ? <AskLink onClick={onAsk} label="Ask about this outlook" /> : null}
-      <GuideDisclaimer text={guide.disclaimer} />
+      {onPeriodChange ? <GuideDisclaimer text={guide.disclaimer} /> : null}
     </>
   );
 }

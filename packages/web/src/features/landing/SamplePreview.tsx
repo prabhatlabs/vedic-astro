@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { Button } from "../../components/Button.tsx";
-import { Tabs } from "../../components/Tabs.tsx";
+import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { AnswerCard } from "../kundli/AnswerCard.tsx";
-import { FeatureCard, PROSE_CLASS, SHEET_CLASS } from "../kundli/ReadingSheet.tsx";
+import { HoroscopePanel } from "../kundli/HoroscopePanel.tsx";
+import { SummaryPanel } from "../kundli/SummaryPanel.tsx";
 import { focusBirthForm } from "./BirthFormCard.tsx";
 import { SAMPLE_NAME, SAMPLE_TABS, SAMPLE_TIME_ZONE } from "./content.ts";
 import { LandingHeading } from "./LandingSections.tsx";
+
+const OPTIONS = SAMPLE_TABS.map((tab) => ({ value: tab.id, label: tab.label }));
 
 export function SamplePreview() {
   const [active, setActive] = useState(SAMPLE_TABS[0]!.id);
@@ -24,28 +27,15 @@ export function SamplePreview() {
         </Button>
       </div>
       <div className="grid min-w-0 gap-5">
-        <Tabs tabs={SAMPLE_TABS} value={active} onChange={setActive} />
+        <SegmentedControl ariaLabel="Sample reading" options={OPTIONS} value={active} onChange={setActive} />
         <p className="text-xs font-medium uppercase tracking-[0.14em] text-secondary-fg">Example for {SAMPLE_NAME}, a fictional person</p>
         <div aria-live="polite" className="grid min-w-0 gap-5 lg:min-h-[34rem] lg:content-start">
           {tab.kind === "answer" ? (
             <AnswerCard answer={tab.answer} name={SAMPLE_NAME} timeZone={SAMPLE_TIME_ZONE} open />
+          ) : tab.kind === "about" ? (
+            <SummaryPanel guide={tab.guide} today={undefined} name={SAMPLE_NAME} />
           ) : (
-            <>
-              <FeatureCard eyebrow={tab.eyebrow} title={tab.headline}>
-                {tab.intro}
-              </FeatureCard>
-              <div className={`${SHEET_CLASS} divide-y divide-secondary-border/70 px-5 sm:px-8`}>
-                {tab.readings.map((item) => (
-                  <div key={item.title} className="grid gap-2 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
-                    <div>
-                      <h3 className="text-2xl leading-tight text-primary-text">{item.title}</h3>
-                      {item.label ? <p className="mt-1 text-xs text-secondary-fg">{item.label}</p> : null}
-                    </div>
-                    <p className={PROSE_CLASS}>{item.body}</p>
-                  </div>
-                ))}
-              </div>
-            </>
+            <HoroscopePanel guide={tab.guide} period="daily" />
           )}
         </div>
       </div>

@@ -18,7 +18,8 @@ type SummaryPanelProps = {
   guide: InsightGuide | undefined;
   today: InsightGuide | undefined;
   name: string;
-  onNavigate: (tab: KundliTabId) => void;
+  /** Omit to hide navigation and render a preview. */
+  onNavigate?: (tab: KundliTabId) => void;
   prompts?: string[];
   onAsk?: (question: string) => void;
 };
@@ -28,11 +29,11 @@ export function SummaryPanel({ guide, today, name, onNavigate, prompts = [], onA
 
   return (
     <>
-      <FeatureCard wheel eyebrow="About you" title={guide.headline}>
+      <FeatureCard eyebrow="About you" title={guide.headline}>
         {personalise(guide.intro, name)}
       </FeatureCard>
 
-      {today ? (
+      {today && onNavigate ? (
         <button type="button" onClick={() => onNavigate("horoscope")} className={`${SHEET_CLASS} card-lift group flex cursor-pointer items-center gap-4 p-5 text-left`}>
           <IconBadge>
             <LuSun aria-hidden />
@@ -87,29 +88,33 @@ export function SummaryPanel({ guide, today, name, onNavigate, prompts = [], onA
         </section>
       ) : null}
 
-      <section className="mt-4">
-        <h2 className="mb-4 text-3xl text-primary-text">Your life questions</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {guide.categories.map((category) => {
-            const Icon = TAB_ICONS[category.id];
-            const count = category.answers.length;
-            return (
-              <button key={category.id} type="button" onClick={() => onNavigate(category.id)} className={`${SHEET_CLASS} card-lift group flex cursor-pointer flex-col p-5 text-left`}>
-                <span className="flex w-full items-center justify-between">
-                  <IconBadge>
-                    <Icon aria-hidden />
-                  </IconBadge>
-                  <span className="text-xs text-secondary-fg">{count === 1 ? "1 answer" : `${count} answers`}</span>
-                </span>
-                <span className="mt-3 font-display text-2xl leading-tight text-primary-text">{category.title}</span>
-                <span className="mt-1 text-sm leading-6 text-body-fg">{category.overview}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {onNavigate ? (
+      <>
+          <section className="mt-4">
+            <h2 className="mb-4 text-3xl text-primary-text">Your life questions</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {guide.categories.map((category) => {
+                const Icon = TAB_ICONS[category.id];
+                const count = category.answers.length;
+                return (
+                  <button key={category.id} type="button" onClick={() => onNavigate(category.id)} className={`${SHEET_CLASS} card-lift group flex cursor-pointer flex-col p-5 text-left`}>
+                    <span className="flex w-full items-center justify-between">
+                      <IconBadge>
+                        <Icon aria-hidden />
+                      </IconBadge>
+                      <span className="text-xs text-secondary-fg">{count === 1 ? "1 answer" : `${count} answers`}</span>
+                    </span>
+                    <span className="mt-3 font-display text-2xl leading-tight text-primary-text">{category.title}</span>
+                    <span className="mt-1 text-sm leading-6 text-body-fg">{category.overview}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-      <GuideDisclaimer text={guide.disclaimer} />
+          <GuideDisclaimer text={guide.disclaimer} />
+      </>
+      ) : null}
     </>
   );
 }
