@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { LuMessageCircle } from "react-icons/lu";
 import { Eyebrow } from "../../components/Eyebrow.tsx";
 import { Skeleton } from "../../components/Skeleton.tsx";
+import { ZodiacWheel } from "../../components/ZodiacWheel.tsx";
 
 export const SHEET_CLASS = "rounded-[1.35rem] border border-secondary-border/80 bg-surface-bg shadow-card";
 export const PROSE_CLASS = "max-w-[74ch] text-[0.95rem] leading-7 text-body-fg";
@@ -33,7 +34,29 @@ export function SectionHeading({ eyebrow, title, description, action }: { eyebro
 }
 
 /** Maroon feature card in the style of the homepage artwork. */
-export function FeatureCard({ eyebrow, title, children, className = "" }: { eyebrow: string; title: string; children: ReactNode; className?: string }) {
+type FeatureCardProps = { eyebrow: string; title: string; children: ReactNode; className?: string; wheel?: boolean };
+
+export function FeatureCard({ eyebrow, title, children, className = "", wheel = false }: FeatureCardProps) {
+  if (wheel) {
+    return (
+      <section className={`rounded-[1.35rem] border border-accent bg-primary-bg p-2 shadow-card-back ${className}`}>
+        <div className="relative overflow-hidden rounded-2xl border border-accent-soft/40 px-5 pb-36 pt-7 sm:min-h-72 sm:px-9 sm:py-12">
+          <ZodiacWheel
+            om
+            inner={0.55}
+            iconSize={0.2}
+            className="absolute -bottom-20 -right-20 w-72 text-accent opacity-40 sm:-bottom-24 sm:-right-16 sm:w-96"
+          />
+          <div className="relative sm:max-w-[62%]">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-soft">{eyebrow}</p>
+            <h2 className="mt-3 text-4xl leading-[1.05] text-primary-fg sm:text-5xl">{title}</h2>
+            <div className="mt-4 text-[0.95rem] leading-7 text-primary-fg/85">{children}</div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={`rounded-[1.35rem] border border-accent bg-primary-bg p-2 shadow-card-back ${className}`}>
       <div className="relative h-full overflow-hidden rounded-2xl border border-accent-soft/40 px-5 py-7 sm:px-9 sm:py-9">

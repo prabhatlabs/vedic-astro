@@ -28,7 +28,7 @@ export function SummaryPanel({ guide, today, name, onNavigate, prompts = [], onA
 
   return (
     <>
-      <FeatureCard eyebrow="About you" title={guide.headline}>
+      <FeatureCard wheel eyebrow="About you" title={guide.headline}>
         {personalise(guide.intro, name)}
       </FeatureCard>
 

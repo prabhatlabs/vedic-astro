@@ -23,6 +23,7 @@ import { ErrorBanner } from "../../components/ErrorBanner.tsx";
 import { Heading } from "../../components/Heading.tsx";
 import { IconList } from "../../components/IconList.tsx";
 import { KundliHeroArt } from "../../components/KundliHeroArt.tsx";
+import { ZodiacWheel } from "../../components/ZodiacWheel.tsx";
 import { PlaceAutocomplete } from "../../components/PlaceAutocomplete.tsx";
 import { SectionHeader } from "../../components/SectionHeader.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
@@ -89,7 +90,13 @@ export function KundliFormPage() {
   }
 
   return (
-    <div className="grid gap-20 sm:gap-24">
+    <div className="relative isolate grid gap-20 sm:gap-24">
+      <ZodiacWheel
+        om
+        inner={0.62}
+        iconSize={0.17}
+        className="absolute -top-40 right-[calc(50%-50vw-10rem)] -z-10 w-[32rem] text-accent-text opacity-20 sm:-top-56 sm:right-[calc(50%-50vw-16rem)] sm:w-[52rem] sm:opacity-25"
+      />
       <section className="grid items-center justify-items-center gap-10 text-center lg:min-h-[calc(100vh-11rem)]">
         <div className="animate-fade-up mx-auto max-w-3xl">
           <Chip variant="eyebrow" icon={<span className="font-display text-base leading-none">ॐ</span>}>

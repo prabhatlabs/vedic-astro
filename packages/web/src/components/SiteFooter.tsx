@@ -20,7 +20,7 @@ const PROVIDED = [
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-secondary-border/80 bg-page-bg/90">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)] md:gap-10">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)] md:gap-10">
         <div className="grid gap-3">
           <Brand markClassName="h-10 w-10 text-xl" />
           <Text variant="description" className="max-w-sm">
@@ -48,7 +48,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-secondary-border/70">
-        <Text variant="small" className="mx-auto max-w-6xl px-4 py-4 text-center leading-5 sm:px-6">
+        <Text variant="small" className="mx-auto max-w-7xl px-4 py-4 text-center leading-5 sm:px-6">
           Interpretations follow traditional Parashari practice. They are guidance from the calculated kundli, not
           scientific forecasts.
         </Text>

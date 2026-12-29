@@ -135,28 +135,6 @@ body::before {
     pattern-breathe 16s ease-in-out infinite;
 }
 
-body::after {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  z-index: 0;
-  width: 640px;
-  height: 640px;
-  opacity: 0.16;
-  transform: translate(-50%, -50%);
-  transform-origin: center center;
-  background-color: var(--color-accent);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none'%3E%3Cg stroke='%23fff' stroke-opacity='0.7' stroke-width='0.7'%3E%3Ccircle r='90'/%3E%3Ccircle r='70'/%3E%3Ccircle r='50'/%3E%3Ccircle r='30'/%3E%3Cpath d='M90 0h-180M0 90v-180M63.6 63.6L-63.6-63.6M63.6-63.6L-63.6 63.6'/%3E%3Ccircle cx='60' cy='0' r='14'/%3E%3Ccircle cx='42.4' cy='42.4' r='14'/%3E%3Ccircle cx='0' cy='60' r='14'/%3E%3Ccircle cx='-42.4' cy='42.4' r='14'/%3E%3Ccircle cx='-60' cy='0' r='14'/%3E%3Ccircle cx='-42.4' cy='-42.4' r='14'/%3E%3Ccircle cx='0' cy='-60' r='14'/%3E%3Ccircle cx='42.4' cy='-42.4' r='14'/%3E%3C/g%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none'%3E%3Cg stroke='%23fff' stroke-opacity='0.7' stroke-width='0.7'%3E%3Ccircle r='90'/%3E%3Ccircle r='70'/%3E%3Ccircle r='50'/%3E%3Ccircle r='30'/%3E%3Cpath d='M90 0h-180M0 90v-180M63.6 63.6L-63.6-63.6M63.6-63.6L-63.6 63.6'/%3E%3Ccircle cx='60' cy='0' r='14'/%3E%3Ccircle cx='42.4' cy='42.4' r='14'/%3E%3Ccircle cx='0' cy='60' r='14'/%3E%3Ccircle cx='-42.4' cy='42.4' r='14'/%3E%3Ccircle cx='-60' cy='0' r='14'/%3E%3Ccircle cx='-42.4' cy='-42.4' r='14'/%3E%3Ccircle cx='0' cy='-60' r='14'/%3E%3Ccircle cx='42.4' cy='-42.4' r='14'/%3E%3C/g%3E%3C/svg%3E");
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  animation: mandala-spin-centered 140s linear infinite;
-}
-
 #root {
   position: relative;
   z-index: 1;
@@ -192,6 +170,16 @@ h3,
 
 .animate-mandala {
   animation: mandala-spin 70s linear infinite;
+}
+
+.animate-mandala-counter {
+  animation: mandala-spin 70s linear infinite reverse;
+}
+
+.rashi-icon {
+  background-color: currentColor;
+  -webkit-mask: var(--rashi-mask) center / contain no-repeat;
+  mask: var(--rashi-mask) center / contain no-repeat;
 }
 
 .animate-om-breathe {
@@ -236,15 +224,6 @@ h3,
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes mandala-spin-centered {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
@@ -318,12 +297,6 @@ dialog.sheet-side[open] {
     -webkit-mask-size: 480px 480px;
     mask-size: 480px 480px;
   }
-
-  body::after {
-    width: 420px;
-    height: 420px;
-    opacity: 0.12;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -332,13 +305,13 @@ dialog.sheet-side[open] {
   }
 
   body::before,
-  body::after,
   .animate-fade-up,
   .animate-fade-up-delay,
   .animate-fade-up-delay-2,
   .animate-float,
   .animate-float-slow,
   .animate-mandala,
+  .animate-mandala-counter,
   dialog.sheet[open],
   .animate-om-breathe {
     animation: none;
@@ -347,9 +320,4 @@ dialog.sheet-side[open] {
   .card-lift:hover {
     transform: none;
   }
-}
-
-/* Keep the reading column clear of the mandala. */
-body:has([data-reading-page])::after {
-  display: none;
 }

@@ -69,7 +69,7 @@ export function KundliResultPage() {
 
   return (
     <CardLiftContext.Provider value={false}>
-      <div data-reading-page className="-mt-4 grid min-w-0 gap-5 pb-16 sm:-mt-6 lg:gap-8 lg:pb-4">
+      <div className="-mt-4 grid min-w-0 gap-5 pb-16 sm:-mt-6 lg:gap-8 lg:pb-4">
         <header className="relative z-25 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-secondary-border pb-4 sm:pb-5">
           <div className="min-w-0">
             <Eyebrow variant="label" withOm>

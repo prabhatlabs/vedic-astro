@@ -25,21 +25,6 @@ export function KundliHeroArt() {
   return (
     <div className="relative mx-auto h-[18.5rem] w-full max-w-[22rem] sm:h-[26rem] sm:max-w-[26rem]">
       <div className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-soft/40 blur-3xl sm:h-64 sm:w-64" />
-      <svg
-        viewBox="0 0 320 320"
-        className="animate-mandala absolute inset-0 h-full w-full opacity-45"
-        aria-hidden="true"
-      >
-        <circle cx="160" cy="160" r="148" fill="none" className="stroke-accent" strokeWidth="0.8" />
-        <circle cx="160" cy="160" r="128" fill="none" className="stroke-accent" strokeWidth="0.6" />
-        {Array.from({ length: 12 }, (_, index) => {
-          const angle = ((index * 30 - 90) * Math.PI) / 180;
-          const x = 160 + Math.cos(angle) * 148;
-          const y = 160 + Math.sin(angle) * 148;
-          return <circle key={index} cx={x} cy={y} r="2.4" className="fill-accent-bg" />;
-        })}
-      </svg>
-
       <div className="animate-float-slow absolute right-1 top-10 h-[13.6rem] w-[10.2rem] sm:right-2 sm:top-12 sm:h-[19rem] sm:w-[14.2rem]">
         <div className="h-full w-full rotate-[16deg] rounded-[1.25rem] border border-accent bg-primary-bg-hover p-3 shadow-card-back sm:rounded-[1.35rem] sm:p-4">
           <div className="flex h-full flex-col rounded-[0.9rem] border border-accent-soft/50 p-2 sm:rounded-[1rem] sm:p-3">
