@@ -90,13 +90,13 @@ export const SAMPLE_TABS: SampleTab[] = [
   },
 ];
 
-export const LIFE_AREAS: Array<{ id: GuideCategoryId; count: number; question: string; more?: string }> = [
-  { id: "family", count: 5, question: "What will my married life be like?", more: "Also covers children, love or arranged marriage, your spouse and siblings." },
-  { id: "career", count: 3, question: "Is a job or a business better for me?", more: "Also covers growth in income and changing jobs." },
-  { id: "challenges", count: 4, question: "Which phase of life may be hardest for me, and what can help?", more: "Also covers difficult patterns, recognition and gemstones." },
-  { id: "home", count: 1, question: "Will I own a home?" },
-  { id: "health", count: 1, question: "How is my health likely to be, and what should I look after?" },
-  { id: "education", count: 1, question: "How will my studies go, and could I study further or abroad?" },
+export const LIFE_AREAS: Array<{ id: GuideCategoryId; count: number; question: string; more: string }> = [
+  { id: "family", count: 5, question: "What about marriage and family?", more: "Also covers children, love or arranged marriage, your spouse, siblings, and keeping peace at home." },
+  { id: "career", count: 3, question: "Job or business for me?", more: "Also covers income growth, changing jobs, and the kind of work that suits your strengths." },
+  { id: "challenges", count: 4, question: "Which phase is hardest?", more: "Also covers difficult patterns, luck, recognition, and gemstone suggestions." },
+  { id: "home", count: 1, question: "Will I own a home?", more: "Also covers comfort, stability, property timing, and whether home may be away from your birthplace." },
+  { id: "health", count: 1, question: "How is my health?", more: "Also covers energy, daily habits, stress, and the areas to watch over." },
+  { id: "education", count: 1, question: "How will studies go?", more: "Also covers higher studies, studying abroad, and the subjects and pace that suit you." },
 ];
 
 export const STEPS = [

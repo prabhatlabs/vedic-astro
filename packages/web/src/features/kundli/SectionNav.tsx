@@ -80,7 +80,7 @@ export function SectionNav(props: SectionNavProps) {
       <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] self-start overflow-y-auto rounded-[1.35rem] border border-secondary-border/80 bg-surface-bg/90 p-3 lg:block">
         <NavList {...props} />
       </aside>
-      <div className="sticky top-16 z-20 -mx-4 border-b border-secondary-border/70 bg-page-bg/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+      <div className="sticky top-16 z-20 -mx-4 bg-page-bg/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
         <button
           type="button"
           aria-haspopup="dialog"

@@ -94,7 +94,7 @@ export function KundliResultPage() {
           {aiReady ? (
             <div className={`flex flex-wrap gap-2 ${styled ? "" : "max-lg:hidden"}`}>
               {styled ? <ReadingStyleMenu style={style} /> : null}
-              <div className="hidden lg:block">
+              <div className="">
                 <Button type="button" onClick={() => ai.chat.show()}>
                   <LuMessageCircle aria-hidden />
                   Ask a question
