@@ -1,3 +1,4 @@
+import { OmIcon } from "./OmIcon.tsx";
 import type { ReactNode } from "react";
 
 type EyebrowVariant = "section" | "label";
@@ -20,7 +21,7 @@ export function Eyebrow({ children, variant = "section", withOm = false, classNa
     .join(" ");
   return (
     <p className={classes}>
-      {withOm ? <span className="font-display text-base leading-none">ॐ</span> : null}
+      {withOm ? <OmIcon className="shrink-0 text-sm" /> : null}
       {children}
     </p>
   );

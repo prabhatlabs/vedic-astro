@@ -19,7 +19,7 @@ const PROVIDED = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-secondary-border/80 bg-page-bg/90">
+    <footer className="mt-auto border-t border-secondary-border/80 bg-surface-bg/20 backdrop-blur-xs">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)] md:gap-10">
         <div className="grid gap-3">
           <Brand markClassName="h-10 w-10 text-xl" />

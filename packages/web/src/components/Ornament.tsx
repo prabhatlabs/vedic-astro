@@ -1,3 +1,4 @@
+import { OmIcon } from "./OmIcon.tsx";
 type OrnamentProps = {
   className?: string;
 };
@@ -27,7 +28,7 @@ export function Ornament({ className = "" }: OrnamentProps) {
     <div className={`flex items-center justify-center gap-3 text-primary-text ${className}`} aria-hidden="true">
       <span className="h-px w-16 bg-gradient-to-r from-transparent to-accent sm:w-24" />
       <span className="h-1.5 w-1.5 rotate-45 bg-accent-bg" />
-      <span className="animate-om-breathe font-display text-2xl text-primary-text">ॐ</span>
+      <OmIcon className="animate-om-breathe text-2xl text-primary-text" />
       <span className="h-1.5 w-1.5 rotate-45 bg-accent-bg" />
       <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent sm:w-24" />
     </div>

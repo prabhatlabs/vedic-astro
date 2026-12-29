@@ -1,5 +1,5 @@
+import { OmIcon } from "./OmIcon.tsx";
 import type { CSSProperties } from "react";
-import { FaOm } from "react-icons/fa6";
 import { RASHI_ICONS } from "../assets/rashi/index.ts";
 
 type ZodiacWheelProps = {
@@ -7,7 +7,7 @@ type ZodiacWheelProps = {
   inner?: number;
   /** Size of each icon as a share of the wheel diameter. */
   iconSize?: number;
-  /** Show an upright ॐ in the centre. */
+  /** Show an upright Om in the centre. */
   om?: boolean;
   className?: string;
 };
@@ -52,7 +52,7 @@ export function ZodiacWheel({ inner = 0.6, iconSize = 0.2, om = false, className
         })}
       </div>
       {om ? (
-        <FaOm
+        <OmIcon
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
           style={{ width: omSize, height: omSize }}
         />

@@ -4,7 +4,7 @@ import { Eyebrow } from "../../components/Eyebrow.tsx";
 import { Skeleton } from "../../components/Skeleton.tsx";
 import { ZodiacWheel } from "../../components/ZodiacWheel.tsx";
 
-export const SHEET_CLASS = "rounded-[1.35rem] border border-secondary-border/80 bg-surface-bg shadow-card";
+export const SHEET_CLASS = "rounded-[1.35rem] border border-secondary-border/80 bg-surface-bg/20 shadow-card backdrop-blur-xs";
 export const PROSE_CLASS = "max-w-[74ch] text-[0.95rem] leading-7 text-body-fg";
 
 export function ReadingSheet({ children, className = "" }: { children: ReactNode; className?: string }) {

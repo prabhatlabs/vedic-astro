@@ -27,7 +27,7 @@ const TILE_SPAN = ["sm:col-span-2 lg:col-span-4", "lg:col-span-2", "lg:col-span-
 
 export function LifeAreas() {
   return (
-    <section id="included" className="grid scroll-mt-28 gap-10">
+    <section id="included" className="grid scroll-mt-28 gap-8 sm:gap-10">
       <LandingHeading center eyebrow="What's inside" title="Fifteen questions, six areas of life" description="Along with a portrait of your nature and a horoscope for the day, week, month and year." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         {LIFE_AREAS.map((area, index) => {
@@ -58,7 +58,7 @@ export function HowItWorks() {
         <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent-soft">How it works</p>
         <h2 className="mt-3 text-4xl leading-tight text-primary-fg sm:text-5xl">From birth moment to clear answers</h2>
       </header>
-      <ol className="relative mt-12 grid gap-10 md:grid-cols-3">
+      <ol className="relative mt-10 grid gap-8 sm:mt-12 md:gap-10 md:grid-cols-3">
         <span aria-hidden className="absolute left-[calc((100%-5rem)/6)] right-[calc((100%-5rem)/6)] top-7 hidden h-px bg-accent/70 lg:block" />
         {STEPS.map((step, index) => (
           <li key={step.title} className="relative flex gap-5 md:flex-col md:items-center md:text-center">
@@ -80,7 +80,7 @@ const CHART_MARKS = [["Su", 50, 27], ["Mo", 73, 50], ["Ju", 50, 73], ["Ve", 27, 
 
 export function ForExperts() {
   return (
-    <section id="experts" className="grid scroll-mt-28 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <section id="experts" className="grid scroll-mt-28 items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
       <div aria-hidden className="mx-auto hidden w-full max-w-md rounded-[1.6rem] border border-accent bg-primary-bg-hover p-8 shadow-card-back sm:block">
         <div className="relative">
           <NorthChart className="w-full" />
@@ -93,7 +93,7 @@ export function ForExperts() {
       </div>
       <div>
         <LandingHeading eyebrow="For experts" title="The full chart is one tap away" description="If you read charts yourself, every technical detail is in its own section." />
-        <ul className="mt-8 divide-y divide-secondary-border/80">
+        <ul className="mt-6 divide-y divide-secondary-border/80 [&>li:last-child]:pb-0">
           {EXPERT_FEATURES.map((feature, index) => {
             const Icon = EXPERT_ICONS[index]!;
             return (
@@ -116,7 +116,7 @@ export function ForExperts() {
 
 export function Faq() {
   return (
-    <section id="faq" className="grid scroll-mt-28 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-14">
+    <section id="faq" className="grid scroll-mt-28 gap-8 sm:gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-14">
       <LandingHeading
         eyebrow="FAQ"
         title="Before you begin"

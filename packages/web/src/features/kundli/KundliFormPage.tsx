@@ -1,3 +1,4 @@
+import { OmIcon } from "../../components/OmIcon.tsx";
 import { LuCheck } from "react-icons/lu";
 import { Chip } from "../../components/Chip.tsx";
 import { KundliHeroArt } from "../../components/KundliHeroArt.tsx";
@@ -9,16 +10,16 @@ import { SamplePreview } from "../landing/SamplePreview.tsx";
 
 export function KundliFormPage() {
   return (
-    <div className="relative isolate -mt-4 grid gap-20 sm:-mt-6 sm:gap-28">
+    <div className="relative isolate -mt-2 grid gap-28 pb-18 sm:-mt-4 sm:gap-36 sm:pb-22 lg:gap-44 lg:pb-30">
       <ZodiacWheel
         om
-        inner={0.62}
+        inner={0.5}
         iconSize={0.17}
-        className="absolute -top-40 right-[calc(50%-50vw-10rem)] -z-10 w-[32rem] text-accent-text opacity-20 sm:-top-56 sm:right-[calc(50%-50vw-16rem)] sm:w-[52rem] sm:opacity-25"
+        className="fixed -top-40 right-[calc(50%-50vw-10rem)] -z-10 w-xl text-accent-text opacity-10 sm:-top-56 sm:right-[calc(50%-50vw-16rem)] sm:w-5xl sm:opacity-10"
       />
       <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div className="animate-fade-up min-w-0">
-          <Chip variant="eyebrow" icon={<span className="font-display text-base leading-none">ॐ</span>}>
+          <Chip variant="eyebrow" icon={<OmIcon className="text-sm" />}>
             Free janam kundli
           </Chip>
           <h1 className="mt-5 max-w-xl text-[2.75rem] leading-none text-primary-text sm:text-6xl xl:text-7xl">Understand your life through your kundli</h1>
@@ -33,10 +34,8 @@ export function KundliFormPage() {
               </li>
             ))}
           </ul>
-          <div aria-hidden className="mt-10 hidden w-full lg:flex justify-center">
-            <div className="w-104 origin-top-left scale-[0.67]">
-              <KundliHeroArt />
-            </div>
+          <div aria-hidden className="flex w-full items-center justify-center pt-10">
+            <KundliHeroArt className="max-w-68 sm:max-w-84" />
           </div>
         </div>
         <div className="animate-fade-up-delay w-full min-w-0 max-w-xl lg:ml-auto">

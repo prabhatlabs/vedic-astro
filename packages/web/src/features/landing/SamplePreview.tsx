@@ -15,7 +15,7 @@ export function SamplePreview() {
   const tab = SAMPLE_TABS.find((item) => item.id === active) ?? SAMPLE_TABS[0]!;
 
   return (
-    <section id="sample" className="grid scroll-mt-28 items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-14">
+    <section id="sample" className="grid scroll-mt-28 items-start gap-8 sm:gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-14">
       <div className="lg:sticky lg:top-28">
         <LandingHeading
           eyebrow="Sample reading"
@@ -29,7 +29,7 @@ export function SamplePreview() {
       <div className="grid min-w-0 gap-5">
         <SegmentedControl ariaLabel="Sample reading" options={OPTIONS} value={active} onChange={setActive} />
         <p className="text-xs font-medium uppercase tracking-[0.14em] text-secondary-fg">Example for {SAMPLE_NAME}, a fictional person</p>
-        <div aria-live="polite" className="grid min-w-0 gap-5 lg:min-h-[34rem] lg:content-start">
+        <div aria-live="polite" className="grid min-w-0 gap-5">
           {tab.kind === "answer" ? (
             <AnswerCard answer={tab.answer} name={SAMPLE_NAME} timeZone={SAMPLE_TIME_ZONE} open />
           ) : tab.kind === "about" ? (

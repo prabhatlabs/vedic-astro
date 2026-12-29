@@ -1,3 +1,4 @@
+import { OmIcon } from "./OmIcon.tsx";
 import { Link } from "react-router-dom";
 
 type BrandProps = {
@@ -12,9 +13,9 @@ export function Brand({
   return (
     <Link to="/" className={`flex items-center gap-3 ${className}`}>
       <span
-        className={`flex items-center justify-center rounded-full bg-accent-bg font-display text-accent-fg ${markClassName}`}
+        className={`flex items-center justify-center rounded-full bg-accent-bg text-accent-fg ${markClassName}`}
       >
-        ॐ
+        <OmIcon />
       </span>
       <span>
         <span className="block font-display text-2xl leading-none text-primary-text">Vedic Astro</span>
